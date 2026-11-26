@@ -124,3 +124,4 @@ body.has-visit-bar{padding-bottom:96px}
 .calc-summary-cards p{margin:0;font-size:14px;line-height:1.65;color:var(--muted,#526367)}
 .calc-summary table.checklist{min-width:0}
 @media(max-width:767px){.calc-summary{padding:16px 14px}.calc-summary-cards{grid-template-columns:1fr}.calc-summary table.checklist th,.calc-summary table.checklist td{white-space:normal}}
+li,dd,dt,summary,figcaption{word-break:keep-all}

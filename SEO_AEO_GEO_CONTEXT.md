@@ -119,6 +119,7 @@ AEO와 GEO는 겹치는 작업이 많다. 답변·근거·본문은 한 번 작�
 | 제목(title) 초안 | 확인 필요 |
 | H1 초안 | 확인 필요 |
 | 메타 설명 초안 | 확인 필요 |
+| Open Graph · Twitter (og:* / twitter:*) | 확인 필요 |
 | 정본 URL(canonical) | 확인 필요 |
 | 상위·관련 페이지 URL과 연결 이유 | 확인 필요 |
 | 핵심 정보를 보완할 내부 링크·링크 문구 | 확인 필요 |
@@ -291,6 +292,8 @@ Google Search Console과 네이버 서치어드바이저 등 접근 가능한 �
 | [Google — Search documentation updates](https://developers.google.com/search/updates) | 2026-05-08 FAQ 종료 안내, 2026-06-15 FAQ 문서 제거·llms.txt 설명 | 2026-09-30 |
 | [네이버 — 콘텐츠 마크업](https://searchadvisor.naver.com/guide/markup-content) | 고유한 제목·설명·과도한 키워드 반복 방지 | 2026-09-30 |
 | [네이버 — 서치어드바이저 시작하기](https://searchadvisor.naver.com/start) | 소유 확인·수집·색인 상태 진단 | 2026-09-30 |
+| [네이버 서치어드바이저 — 마크업·구조화·기술 가이드](https://searchadvisor.naver.com/guide) | `markup-structure`, `markup-favicon`, `markup-mobile`, `seo-basic-create`, `site-summary`, `resource-and-link`, `request-feed`, `structured-data-channel`, `structured-data-breadcrumb`, `structured-data-address`, `faq-serpedit` | 2026-11-26 |
+| [Google Search Console · Search Central](https://support.google.com/webmasters/answer/9128668?hl=ko) | `answer/9128668#additional_tools`, `special-tags`, `robots-meta-tag`, `consolidate-duplicate-urls`, `title-link`, `snippet`, `site-names`, `favicon-in-search`, `sd-policies`, `article` | 2026-11-26 |
 
 문단 구성, 사실 ID, 경쟁 조사 범위, 재점검 일정은 이 템플릿의 편집·운영 제안이다. 검색엔진이 공개한 순위 공식이나 AI 출처 채택 보장 요건이 아니다.
 
@@ -317,3 +320,15 @@ Google Search Console과 네이버 서치어드바이저 등 접근 가능한 �
 | 공식 강조점·시설명·표기 | 원문 URL·이미지 위치·확인일 | 적용 지역·블록 | 현재 / 공사 중 / 예정 / 확인 필요 | 거리·운영·학군 등 추가 근거 | 적용 검색어 후보·독자 질문 | 고객용 제목·설명·본문 위치 |
 |---|---|---|---|---|---|---|
 | 확인 필요 | 확인 필요 | 확인 필요 | 확인 필요 | 확인 필요 | 확인 필요 | 확인 필요 |
+
+## 구글·네이버 공식 가이드 통합 메타·구조화 데이터·검증 기준 (2026-11-26)
+
+Google Search Console(`answer/9128668#additional_tools`·Search Central)과 네이버 서치어드바이저 기준을 독립 안내 사이트 구조(기존 FAQ 리치 결과 종료 주의 및 `SALE_PAGE_PRIORITY.md` 포함)와 충돌 없이 통합 적용한다.
+
+- [ ] **제목·설명 금지·보존:** 한글 `<title>` `28~40자`(기존 홈 38자 이내 호환), `<meta name="description">` `80~120자`(핵심 직답 앞 `60~80자`)를 기준으로 하며, `title`과 `description` 동일 작성, 동일 키워드 2회 이상 반복, 메인(`/`) 검색 노출 목적 빈번 변경, `"~정리했습니다"` 기계 반복을 금지한다. 본문과 동일한 언어·문자 체계를 쓰고 `<meta name="keywords">`를 쓰지 않으며, 소유확인 메타(`naver-site-verification`, `msvalidate.01`, `google-site-verification`)를 보존한다.
+- [ ] **Open Graph · Twitter Card:** `og:title`·`og:description`·`og:url`(=`canonical` 절대 URL)·`og:site_name`을 일관 출력하고, `og:image`·`twitter:image`는 래스터(`.jpg`/`.png`/`.webp`, `.svg` 금지), `150×150px` 초과, `5,000 byte` 이상, 가로:세로 `3:1` 이내, 절대 URL 및 페이지·버전별 고유 대표 이미지를 우선한다.
+- [ ] **파비콘 교집합 규격:** ICO 또는 PNG 1:1 `96×96px` 이상(`48`의 배수 또는 다중 프레임 ICO + `96×96px` PNG), 운영 공개 빌드에서 `<link>` `href` 절대 경로와 동일 `rel` 속성값 1개만 선언(`rel="icon"` 2개 중복 금지), `Googlebot`·`Googlebot-Image`·`Yeti` 수집 허용 및 URL 고정을 유지한다.
+- [ ] **robots 메타 · `robots.txt` 분리 · 숨김 금지:** 운영 공개 페이지는 `googleBot` 스니펫 옵션(`max-image-preview:large, max-snippet:-1, max-video-preview:-1`)을 유지하고 네이버 `nosourceinfo`를 쓰지 않는다. 일반 비색인 URL은 봇이 `noindex`를 읽을 수 있도록 `robots.txt`로 막지 않고 `noindex` 메타로 제외하며 CSS·JS·이미지·파비콘 수집을 허용한다. 검색·AI 인용 봇은 허용하고 무단 스크래퍼 12종은 차단한다. 핵심 본문·분양가·생활권·FAQ를 HTML `hidden`(`display:none`)으로 숨기지 않고, 404 페이지는 단일 `<title>`과 단일 `noindex, nofollow`만 출력한다.
+- [ ] **단일 호스트·HTTPS·RSS:** `http://`→`https://` 및 `www`→non-www HTTP 301/308 리다이렉트를 유지하고 HTTPS 페이지 내 `http://` 내부 링크·리소스 혼합을 금지한다. RSS를 제공하는 경우 `<head>`에 `<link rel="alternate" type="application/rss+xml" ...>`을 선언한다.
+- [ ] **구조화 데이터:** `BreadcrumbList` 1단계 `name`은 `'홈'`·`'top'` 대신 사이트·단지 식별명을 쓰고, 루트 `WebSite`는 사이트당 1개 블록을 유지한다. 단지 고유 주소 구조화 시 사이트 공통 주소 복제 없이 `PostalAddress`를 사용하고, `FAQPage` 질문에는 공식 단지명을 포함하며 화면 가시 본문과 1:1 일치시킨다(독립 안내 사이트로서 공식 홈페이지 사칭 금지, 리치 결과 보장 금지).
+- [ ] **배포 후 공식 외부 도구 검증:** 일반 브라우저·`Googlebot`·Naver `Yeti` 3종 UA 검증에 더해, 운영 배포 후 Google Search Console(URL 검사 실제 URL 테스트·리치 결과 테스트·Schema Markup Validator·직접 조치·보안·Core Web Vitals, 필요 시 URL 접두어 속성 병행)과 네이버 서치어드바이저(웹 페이지 최적화 간단 체크·URL 검사·`robots.txt` 수집·검증·`site:<도메인>` 점검)를 분리 기록한다.

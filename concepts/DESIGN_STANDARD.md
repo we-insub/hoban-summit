@@ -37,3 +37,8 @@ CSS는 하나의 기본 규칙, 버전 규칙, 화면 크기 규칙으로 관리
 ## 2026-10-01: ten designs
 
 See [VARIANT_GUIDE.md](VARIANT_GUIDE.md) for current 01-10 roles and review status.
+
+## 한국어 기본 글꼴 기준 (01~10 공통)
+
+- 01~10 전체 버전과 상세 페이지의 기본 한국어 웹폰트는 구글·어도비 공동 개발 오픈소스 폰트 **Noto Sans KR** (Source Han Sans K / 본고딕, SIL Open Font License 1.1, 상업적 이용 무료)으로 명시한다.
+- CSS·캔버스 기본 글꼴 스택은 `"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif` 순서를 사용하고, `<head>`에 Google Fonts 스타일시트(`https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300..900&display=swap`)와 `preconnect`를 포함한다.

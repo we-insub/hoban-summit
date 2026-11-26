@@ -7,7 +7,7 @@
   --blue: #2f79bd;
   --red: #de2b20;
   --navy: #142338;
-  font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: var(--ink);
   background: var(--paper);
 }

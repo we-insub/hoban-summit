@@ -87,3 +87,17 @@ TITLE_FAVICON_GUIDE.md를 읽고 01~10 각각의 홈페이지 title·H1·og:titl
 - 모하모아 링크는 `rel="nofollow"`가 기본이고 본문 속 리포트 링크 10개만 dofollow다. 늘리지 않는다. 음성 안내는 `concepts/audio-placement.json`대로 섹션마다 2개 번호에만 둔다.
 - 수정 전 상태는 태그 `before-persona-rewrite-20261031`(ROLLBACK_20261031.md). 이 시점의 병렬 작성·검수 에이전트 사용은 사용자가 승인했다. 이전의 직렬 작업 지침(2026-10-07)과 충돌하면 이 항목을 따른다.
 - 계산기 표·계약금 같은 숫자 표를 바꿀 때는 표의 모든 만원 값을 `concepts/source-data.json`과 대조한다(2026-10-31에 계약금 표 오류를 고쳤다).
+
+## 2026-11-26 구글·네이버 통합 메타·구조화 데이터·한국어 STE80·검증 기준 보강
+
+기존 `SALE_PAGE_PRIORITY.md` 최우선 규칙, 번호별 독자·말투 분리(`concepts/voice.json`: 해요체 5 / 합니다체 5), 호반 `ctx`(`호반써밋첨단3지구`), 동의·예약 정책, 모하모아 링크 `rel="nofollow"` 기본, 로컬 검토 `noindex` 및 Git push 보류 원칙을 보존한 채 아래 기준을 함께 적용한다.
+
+- **한국어 원고·STE80 자급자족 정본:** 외부 Mac 경로(`/Users/matowe/Desktop/ThaiLiveNow/한국어.md`) 대신 저장소 내부의 `KOREAN_COPY_GUIDE.md`(2026-11-26 STE80 보강 포함)와 `scripts/copy_data/BRIEF.md`·`REVIEW.md`를 정본으로 사용한다(01~10 번호별 말투 분리 유지).
+- **한국어 기본 폰트 (01~10 공통):** 한국어 웹폰트는 Google·Adobe 공동 개발 오픈소스 폰트 **Noto Sans KR** (Source Han Sans K / 본고딕, SIL Open Font License 1.1, 상업적 이용 무료)을 1순위 기본 글꼴(`font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`)로 명시하고 `https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300..900&display=swap`을 전 페이지 `<head>`에 포함한다.
+- **제목·설명 금지·보존:** 한글 `<title>` `28~40자`(기존 홈 `38자` 이내 호환), `<meta name="description">` `80~120자`(핵심 직답 앞 `60~80자`, 기존 상한 `150자` 이내 유지), `title`=`description` 동일 금지, 동일 키워드 2회 이상 반복 금지, 메인(`/`) `title`·`description` 검색 노출 목적 빈번 변경 금지, `"~정리했습니다"` 기계 반복 금지, `<meta name="keywords">` 미사용, 소유확인 메타(`naver-site-verification`, `msvalidate.01`, `google-site-verification`) 보존을 적용한다.
+- **Open Graph · Twitter:** `og:title`·`og:description`·`og:url`(=`canonical` 절대 URL)·`og:site_name`을 일관 출력하고, `og:image`·`twitter:image`는 래스터(`.jpg`/`.png`/`.webp`, `.svg` 금지), `150×150px` 초과, `5,000 byte` 이상, 가로:세로 `3:1` 이내, 절대 URL 및 페이지·버전별 고유 대표 이미지를 우선 적용한다.
+- **파비콘 교집합 규격 (`TITLE_FAVICON_GUIDE.md` 2026-11-26 갱신):** ICO/PNG 1:1 `96×96px` 이상이면서 `48`의 배수(또는 `16·32·48` 다중 프레임 ICO + `96×96px` PNG), 운영 공개 빌드에서는 `<link>` `href` 절대 경로와 동일 `rel` 속성값 1개만 선언(`rel="icon"` 2개 중복 금지), `Googlebot`·`Googlebot-Image`·`Yeti` 수집 허용 및 URL 고정을 유지한다.
+- **`robots`·`robots.txt`·숨김 금지·404:** 운영 공개 페이지에는 `googleBot` 스니펫 옵션(`max-image-preview:large, max-snippet:-1, max-video-preview:-1`)을 유지하고 네이버 `nosourceinfo`는 쓰지 않는다. 일반 비색인 경로는 봇이 `noindex`를 읽을 수 있도록 `robots.txt`로 막지 않고 `noindex` 메타로 제외한다. 검색·AI 인용 봇과 CSS·JS·이미지·파비콘 수집을 허용하고 무단 스크래퍼 12종을 차단한다. 핵심 본문·분양가·생활권·FAQ를 초기 HTML에서 `hidden`(`display:none`)으로 숨기지 않으며, 404 페이지는 단일 `<title>`과 단일 `noindex, nofollow`만 출력한다.
+- **단일 호스트·HTTPS·RSS:** `http://`→`https://` 및 `www`→non-www HTTP 301/308 리다이렉트를 유지하고 HTTPS 페이지 내 `http://` 혼합을 금지한다. RSS 피드를 운영할 경우 `<head>`에 `<link rel="alternate" type="application/rss+xml" ...>`을 선언한다.
+- **구조화 데이터:** `BreadcrumbList` 1단계 `name`은 `'홈'`·`'top'` 대신 사이트·단지 식별명을 사용하고, 루트 `WebSite` 1개 블록, 단지 고유 주소 `PostalAddress` 권장(공통 주소 복제 금지), `FAQPage` 질문에 공식 단지명 포함 및 가시 본문 1:1 일치를 지킨다(독립 안내 사이트로서 공식 홈페이지 사칭 금지 및 Google FAQ 리치 결과 종료 주의 유지).
+- **검증 및 배포 후 공식 외부 도구:** 일반 브라우저·`Googlebot`·**Naver `Yeti`** 3종 UA 검증을 수행하고, 운영 배포 후에는 `SEARCH_INDEXING_HANDOFF.md`에 따라 Google URL 검사(실제 URL 테스트)·리치 결과 테스트·Schema Markup Validator·직접 조치·보안·Core Web Vitals 및 네이버 웹 페이지 최적화 간단 체크·URL 검사·`robots.txt` 수집·검증·`site:` 중복 점검을 단계별로 분리 기록한다. MD 업데이트만으로 빌더·HTML·운영 사이트가 자동 갱신되지는 않는다.

@@ -1,7 +1,26 @@
 """Generate original geometric icons using one shape definition for SVG and PNG."""
+import shutil
 from pathlib import Path
 from PIL import Image, ImageDraw
 COLORS=[('#23473d','#f6f1e6'),('#102b43','#e8d9bd'),('#3b3a36','#ffffff'),('#735b4a','#eee9df'),('#13283c','#ba9369'),('#766e64','#ffffff'),('#50695a','#f4f0e4'),('#9c7c60','#fbf2e7'),('#4e6a7e','#ffffff'),('#30362f','#dedcc7')]
+
+
+def favicon_links(href_base=''):
+    """Return single-rel favicon links compatible with Google and Naver guides."""
+    base = (href_base.rstrip('/') + '/') if href_base else ''
+    return (
+        f'<link rel="shortcut icon" href="{base}branding/favicon.ico">'
+        f'<link rel="icon" type="image/png" sizes="96x96" href="{base}branding/favicon-96.png">'
+        f'<link rel="apple-touch-icon" sizes="180x180" href="{base}branding/apple-touch-icon.png">'
+    )
+
+
+def copy_root_favicon(branding_dir, root_dir):
+    """Copy favicon.ico to the site root so /favicon.ico returns HTTP 200."""
+    src = Path(branding_dir) / 'favicon.ico'
+    dst = Path(root_dir) / 'favicon.ico'
+    if src.exists():
+        shutil.copy2(src, dst)
 def build_branding(ident,folder):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     bg,fg=COLORS[int(ident)-1];shapes=[]

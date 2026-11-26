@@ -8,14 +8,15 @@ import re
 import shutil
 import hashlib
 from concept_variants import VARIANTS, focus_section
-from site_branding import build_branding
+from site_branding import build_branding, favicon_links, copy_root_favicon
 from sale_content import render_sections, REFS as SECTION_REFS
-from page_contract import apply_contract, verify_contract
+from page_contract import apply_contract, verify_contract, render_robots_txt, render_404_html, render_redirects, robots_meta_tags, NOTO_SANS_KR_LINKS
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'concepts'
 parser = argparse.ArgumentParser()
 parser.add_argument('--version', choices=[str(n).zfill(2) for n in range(1,11)])
+parser.add_argument('--publish', action='store_true', help='build production release metadata instead of local preview noindex')
 args = parser.parse_args()
 # Fail before writing pages if the checked-in calculator bundle is stale.
 vendor = BASE / 'vendor' / 'mohamoa-cost'
@@ -153,7 +154,7 @@ for ident,label,title,image,title_meta in variants:
  numbers = iter(range(1,30))
  variant_content = re.sub(r'(<span class="section-number">)\d{2} /',lambda m:m.group(1)+str(next(numbers)).zfill(2)+' /',variant_content)
  schema={'@context':'https://schema.org','@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a,_ in variant_faq]}
- page=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title_meta)}</title><meta name="description" content="{e(description)}"><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../concepts.css"><link rel="stylesheet" href="../variants.css"><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body id="top" class="variant-{ident}"><a class="skip-link" href="#content">본문으로 건너뛰기</a><header class="site-header"><a class="brand" href="#top"><span class="brand-wordmark">HOBAN <b>SUMMIT</b></span><small>호반써밋 첨단3지구 · 모하모아</small></a><nav class="desktop-nav" aria-label="주요 메뉴">{nav}</nav><button class="menu-toggle" aria-controls="mobile-menu" aria-expanded="false" type="button"><span class="sr-only">메뉴 열기</span><i></i><i></i><i></i></button></header><nav id="mobile-menu" class="mobile-menu" aria-label="모바일 주요 메뉴" hidden>{nav}</nav><div class="concept-label"><span>DESIGN {ident} · {label} 시안</span><a href="../">10가지 시안 비교 ↗</a></div>{popup}<main id="content"><section class="hero">{photo(image,hero_caption,'hero-image',True) if image else ''}<div class="hero-content"><p class="eyeline">새로운 일상의 시작</p><h1>{title}</h1><p class="hero-copy">84·117·135㎡, 우리 가족에게 맞는 공간. <br />모델하우스에서 직접 만나보세요.</p><div class="hero-actions"><button class="primary" data-open-booking>방문예약 ↗</button><a class="secondary" href="#types">평면도 살펴보기</a></div></div></section><section id="residence" class="residence-story" aria-labelledby="residence-story-title"><div class="story-intro"><p class="eyeline">HOBAN SUMMIT LIFE</p><h2 id="residence-story-title">우리 가족의 일상에<br />맞는 집을 만나세요.</h2><p>방의 크기부터 거실의 배치까지.<br />평면도를 살펴보고 모델하우스에서<br />우리 가족의 생활에 맞는지 확인해 보세요.</p><a href="#types" class="editorial-link">주택형별 공간 살펴보기 <span>↗</span></a></div><figure class="story-exterior">{photo('rendered-exterior-02.png','공식 투시도를 바탕으로 재구성한 호반써밋 첨단3지구 단지 연출 이미지')}</figure></section><section class="living-story" aria-label="공간 살펴보기"><figure><a href="../assets/official-design-a8.jpg" target="_blank" rel="noopener"><div class="design-preview">{photo('official-design-a8.jpg','공식 홈페이지 A8블록 단지 조감도 미리보기')}</div></a><figcaption>A8블록 단지 조감도 · 누르면 전체 자료가 열립니다.</figcaption></figure><div class="living-copy"><p class="eyeline">YOUR SPACE</p><h2>우리 가족에게<br />어떤 집이 어울릴까요?</h2><p>84A·84B부터 117A·117B·135형까지.<br />방과 거실의 배치를 비교하고,<br />궁금한 점은 담당자에게 물어보세요.</p><button class="editorial-link" data-open-booking>모델하우스 방문예약 <span>↗</span></button></div></section><div class="stats-strip"><div class="stat"><strong>805세대</strong><span>A7·A8 전체 공급 규모</span></div><div class="stat"><strong>84 · 117 · 135㎡</strong><span>주택형 (전용면적 기준 약식 표기)</span></div><div class="stat"><strong>A7 · A8</strong><span>광주 월출동 / 장성 진원면</span></div><div class="stat"><strong>1,000만원</strong><span>공고 기준 1차 계약금</span></div></div>{variant_content}</main><footer class="site-footer"><p>모하모아 운영 · 사업자등록번호 597-17-02567 · 개인정보 문의 1555-1698<br />본 페이지는 모하모아의 정보·상담 안내이며 시행사·시공사 공식 홈페이지가 아닙니다.</p><p><a href="https://mohamoa.com/privacy">모하모아 개인정보 안내</a> · <a href="{official}">단지 공식 홈페이지</a></p></footer><nav class="contact-bar" aria-label="방문 및 전화 예약"><button class="contact-action visit-action" data-open-booking>방문예약</button><a class="contact-action phone-action" href="tel:16005184">전화예약</a></nav><button class="scroll-top" type="button" aria-label="위로 스크롤">↑</button><script src="../reservation-config.js"></script><script>window.RESERVATION_CONFIG.sourceVariant="{ident}";</script><script src="../consent-policy.js"></script><script src="../../script.js"></script><script src="../budget-math.js"></script><script src="../data.js"></script><script src="../concepts.js"></script></body></html>'''
+ page=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title_meta)}</title><meta name="description" content="{e(description)}">{robots_meta_tags(publish=args.publish)}{NOTO_SANS_KR_LINKS}<link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../concepts.css"><link rel="stylesheet" href="../variants.css"><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False).replace('<',chr(92)+'u003c')}</script></head><body id="top" class="variant-{ident}"><a class="skip-link" href="#content">본문으로 건너뛰기</a><header class="site-header"><a class="brand" href="#top"><span class="brand-wordmark">HOBAN <b>SUMMIT</b></span><small>호반써밋 첨단3지구 · 모하모아</small></a><nav class="desktop-nav" aria-label="주요 메뉴">{nav}</nav><button class="menu-toggle" aria-controls="mobile-menu" aria-expanded="false" type="button"><span class="sr-only">메뉴 열기</span><i></i><i></i><i></i></button></header><nav id="mobile-menu" class="mobile-menu" aria-label="모바일 주요 메뉴" hidden>{nav}</nav><div class="concept-label"><span>DESIGN {ident} · {label} 시안</span><a href="../">10가지 시안 비교 ↗</a></div>{popup}<main id="content"><section class="hero">{photo(image,hero_caption,'hero-image',True) if image else ''}<div class="hero-content"><p class="eyeline">새로운 일상의 시작</p><h1>{title}</h1><p class="hero-copy">84·117·135㎡, 우리 가족에게 맞는 공간. <br />모델하우스에서 직접 만나보세요.</p><div class="hero-actions"><button class="primary" data-open-booking>방문예약 ↗</button><a class="secondary" href="#types">평면도 살펴보기</a></div></div></section><section id="residence" class="residence-story" aria-labelledby="residence-story-title"><div class="story-intro"><p class="eyeline">HOBAN SUMMIT LIFE</p><h2 id="residence-story-title">우리 가족의 일상에<br />맞는 집을 만나세요.</h2><p>방의 크기부터 거실의 배치까지.<br />평면도를 살펴보고 모델하우스에서<br />우리 가족의 생활에 맞는지 확인해 보세요.</p><a href="#types" class="editorial-link">주택형별 공간 살펴보기 <span>↗</span></a></div><figure class="story-exterior">{photo('rendered-exterior-02.png','공식 투시도를 바탕으로 재구성한 호반써밋 첨단3지구 단지 연출 이미지')}</figure></section><section class="living-story" aria-label="공간 살펴보기"><figure><a href="../assets/official-design-a8.jpg" target="_blank" rel="noopener"><div class="design-preview">{photo('official-design-a8.jpg','공식 홈페이지 A8블록 단지 조감도 미리보기')}</div></a><figcaption>A8블록 단지 조감도 · 누르면 전체 자료가 열립니다.</figcaption></figure><div class="living-copy"><p class="eyeline">YOUR SPACE</p><h2>우리 가족에게<br />어떤 집이 어울릴까요?</h2><p>84A·84B부터 117A·117B·135형까지.<br />방과 거실의 배치를 비교하고,<br />궁금한 점은 담당자에게 물어보세요.</p><button class="editorial-link" data-open-booking>모델하우스 방문예약 <span>↗</span></button></div></section><div class="stats-strip"><div class="stat"><strong>805세대</strong><span>A7·A8 전체 공급 규모</span></div><div class="stat"><strong>84 · 117 · 135㎡</strong><span>주택형 (전용면적 기준 약식 표기)</span></div><div class="stat"><strong>A7 · A8</strong><span>광주 월출동 / 장성 진원면</span></div><div class="stat"><strong>1,000만원</strong><span>공고 기준 1차 계약금</span></div></div>{variant_content}</main><footer class="site-footer"><p>모하모아 운영 · 사업자등록번호 597-17-02567 · 개인정보 문의 1555-1698<br />본 페이지는 모하모아의 정보·상담 안내이며 시행사·시공사 공식 홈페이지가 아닙니다.</p><p><a href="https://mohamoa.com/privacy">모하모아 개인정보 안내</a> · <a href="{official}">단지 공식 홈페이지</a></p></footer><nav class="contact-bar" aria-label="방문 및 전화 예약"><button class="contact-action visit-action" data-open-booking>방문예약</button><a class="contact-action phone-action" href="tel:16005184">전화예약</a></nav><button class="scroll-top" type="button" aria-label="위로 스크롤">↑</button><script src="../reservation-config.js"></script><script>window.RESERVATION_CONFIG.sourceVariant="{ident}";</script><script src="../consent-policy.js"></script><script src="../../script.js"></script><script src="../budget-math.js"></script><script src="../data.js"></script><script src="../concepts.js"></script></body></html>'''
  if ident in extra_variants:
   v = extra_variants[ident]
   hero_start = page.index('<section class="hero">')
@@ -174,7 +175,8 @@ for ident,label,title,image,title_meta in variants:
  if editorial:
   if not all((out/'branding'/name).exists() for name in ['favicon.svg','favicon-96.png','favicon.ico','apple-touch-icon.png']):
    build_branding(ident,out/'branding')
-  page=page.replace('</head>','<link rel="icon" type="image/svg+xml" href="branding/favicon.svg"><link rel="icon" type="image/png" sizes="96x96" href="branding/favicon-96.png"><link rel="icon" type="image/x-icon" href="branding/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="branding/apple-touch-icon.png"></head>',1)
+  copy_root_favicon(out/'branding',out)
+  page=page.replace('</head>',favicon_links('')+'</head>',1)
   hero_end = page.index('</section>',page.index('<section class="hero')) + len('</section>')
   page = page[:hero_end]+direct_answer+page[hero_end:]
   page = page.replace('<meta name="robots"', '<meta property="og:title" content="'+e(title_meta)+'"><meta property="og:description" content="'+e(description)+'"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta name="robots"',1)
@@ -210,7 +212,7 @@ for ident,label,title,image,title_meta in variants:
   brief_path.write_text(brief)
 (BASE/'data.js').write_text('window.HOBAN_DATA = '+json.dumps(data,ensure_ascii=False)+';\n')
 chooser_cards = ''.join('<a href="'+ident+'/"><span>'+ident+'</span><h2>'+label+'</h2><p>'+(extra_variants[ident]['kicker'] if ident in extra_variants else {'01':'포레스트 그린 · 전체 단지 이미지','02':'네이비·샌드 · 설명과 이미지 분할','03':'아이보리·브론즈 · 밝은 갤러리'}[ident])+'</p><b>시안 보기 ↗</b></a>' for ident,label,*_ in variants)
-(BASE/'index.html').write_text('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>호반써밋 첨단3지구 · 디자인 시안 10종</title><link rel="stylesheet" href="review.css"></head><body><header><p>MOHAMOA / DESIGN COLLECTION</p><h1>호반써밋 첨단3지구<br />디자인 시안 10종</h1><p>이미지와 정보 구성, 우리 가족의 집을 고르는 서로 다른 시작.</p></header><main class="review-grid">'+chooser_cards+'</main><footer>디자인 비교용 noindex 시안입니다. 01~10 모두 실제 상담 접수에 연결됩니다.</footer></body></html>')
+(BASE/'index.html').write_text('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>호반써밋 첨단3지구 · 디자인 시안 10종</title>'+NOTO_SANS_KR_LINKS+'<link rel="stylesheet" href="review.css"></head><body><header><p>MOHAMOA / DESIGN COLLECTION</p><h1>호반써밋 첨단3지구<br />디자인 시안 10종</h1><p>이미지와 정보 구성, 우리 가족의 집을 고르는 서로 다른 시작.</p></header><main class="review-grid">'+chooser_cards+'</main><footer>디자인 비교용 noindex 시안입니다. 01~10 모두 실제 상담 접수에 연결됩니다.</footer></body></html>')
 (BASE/'_headers').write_text('/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n')
 print('Built concept '+(args.version or '01–10'))
 for ident, *_ in variants:
@@ -225,14 +227,21 @@ for ident, *_ in variants:
  shutil.copytree(BASE/'assets',out/'assets',dirs_exist_ok=True,ignore=shutil.ignore_patterns('*concept*','GENERATED_IMAGE_PROMPTS.md'))
  for unused in list((out/'assets').glob('*concept*')) + [out/'assets'/'GENERATED_IMAGE_PROMPTS.md']:
   if unused.is_file(): unused.unlink()
- if (BASE/ident/'branding').exists(): shutil.copytree(BASE/ident/'branding',out/'branding',dirs_exist_ok=True)
- shutil.copy2(BASE/'_headers',out/'_headers')
+ if (BASE/ident/'branding').exists():
+  shutil.copytree(BASE/ident/'branding',out/'branding',dirs_exist_ok=True)
+  copy_root_favicon(out/'branding',out)
+ editorial_meta = json.loads((BASE/'editorial'/f'{ident}.json').read_text())
+ if args.publish:
+  (out/'_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n\n/404.html\n  X-Robots-Tag: noindex, nofollow\n')
+ else:
+  shutil.copy2(BASE/'_headers',out/'_headers')
  (out/'index.html').write_text(page)
- (out/'robots.txt').write_text('User-agent: *\nAllow: /\n# Draft: noindex in HTML and HTTP headers.\n')
+ (out/'robots.txt').write_text(render_robots_txt(editorial_meta['url'],publish=args.publish))
+ (out/'_redirects').write_text(render_redirects(editorial_meta['url']))
  # IndexNow (Bing·Naver) ownership key; submission is gated by scripts/indexnow_submit.py.
  indexnow_key = json.loads((BASE/'indexnow.json').read_text())['key']
  (out/(indexnow_key+'.txt')).write_text(indexnow_key)
- (out/'404.html').write_text('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex"><title>페이지 없음</title><h1>페이지를 찾을 수 없습니다.</h1><a href="/">홈으로</a></html>')
+ (out/'404.html').write_text(render_404_html())
 shutil.copy2(BASE/'index.html',ROOT/'dist'/'hoban'/'index.html')
 shutil.copy2(BASE/'review.css',ROOT/'dist'/'hoban'/'review.css')
 print('Standalone draft bundle: '+(args.version or '01–10'))
@@ -240,4 +249,4 @@ print('Standalone draft bundle: '+(args.version or '01–10'))
 from menu_pages import split_version
 for ident, *_ in variants:
  if args.version and ident != args.version: continue
- if (BASE/'routes'/f'{ident}.json').exists(): split_version(ident)
+ if (BASE/'routes'/f'{ident}.json').exists(): split_version(ident,publish=args.publish)

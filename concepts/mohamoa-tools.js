@@ -12,7 +12,7 @@
 
 
   // ---- 결과 저장 (PNG·PDF). 외부 라이브러리 없이 canvas로 그리며 저장하는 값은 사용자의 브라우저 밖으로 나가지 않는다. ----
-  const WIDTH = 900, PAD = 48, FONT = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  const WIDTH = 900, PAD = 48, FONT = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   const wrap = (ctx, text, maxWidth) => {
     const lines = []; let line = '';
     for (const char of text) { if (ctx.measureText(line + char).width > maxWidth && line) { lines.push(line); line = char === ' ' ? '' : char; } else line += char; }

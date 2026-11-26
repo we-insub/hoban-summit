@@ -134,3 +134,14 @@ TITLE_FAVICON_GUIDE.md를 읽고 01~10 각각의 홈페이지 title·H1·og:titl
 ## IndexNow (Bing·네이버) — 2026-10-23
 
 키는 `concepts/indexnow.json`에 있고 빌더가 각 `dist/hoban/NN/<키>.txt`로 복사한다. 배포 후 `python3 scripts/indexnow_submit.py`로 실제 도메인이 최신 빌드와 같은지(HTTP 200, title·H1·canonical·robots 일치, noindex 없음, 키 파일 응답) 확인하고, 모두 통과한 번호만 `--submit`으로 Bing·네이버에 보낸다. 결과는 `concepts/indexnow-log.jsonl`에 남는다. Google은 IndexNow를 지원하지 않으므로 Search Console에서 사이트맵을 다시 제출한다. 2026-10-23 점검 결과 01~10 실제 도메인은 이전 단일 페이지 버전이고 최신 빌드는 로컬 noindex 상태라 전송하지 않았다.
+
+## 2026-11-26 구글·네이버 통합 기술 검수·봇 정책·공식 외부 도구 보강
+
+1. **3종 UA · 초기 HTML · 404 검증:** 일반 브라우저·`Googlebot`·**Naver `Yeti`** UA로 각각 초기 HTML `<head>` 메타(`title`·`description`·`robots`·`canonical`·`og:*`·`twitter:*`·파비콘 `rel` 단일성 및 절대 URL)를 확인한다. 핵심 본문·분양가·생활권·FAQ는 초기 HTML에서 `hidden`(`display:none`)으로 숨기지 않으며, 404 페이지는 단일 `<title>`과 단일 `noindex, nofollow`만 출력한다(`index, follow` 충돌 금지).
+2. **`robots` 메타 · `robots.txt` · 봇 정책:** 운영 공개 페이지에는 `googleBot` 스니펫 옵션(`max-image-preview:large, max-snippet:-1, max-video-preview:-1`)을 유지하고 네이버 전용 `nosourceinfo`는 쓰지 않는다. 일반 비색인 URL은 봇이 `noindex`를 읽을 수 있도록 `robots.txt`로 막지 않는다. `robots.txt`는 검색(`Googlebot`, `Googlebot-Image`, `Yeti`, `Daumoa`, `Bingbot`, `Applebot`)·AI 인용(`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Perplexity-User`, `Claude-SearchBot`, `Claude-User`, `Google-Extended`) 봇 및 CSS·JS·이미지·파비콘 수집을 허용하고, 무단 학습·스크래퍼 12종(`Bytespider`, `CCBot`, `GPTBot`, `ClaudeBot`, `meta-externalagent`, `Amazonbot`, `AhrefsBot`, `SemrushBot`, `MJ12bot`, `DotBot`, `BLEXBot`, `DataForSeoBot`)을 차단한다.
+3. **단일 호스트·HTTPS·OG·파비콘·RSS:** `http://`→`https://` 및 `www`→non-www는 HTTP 301/308 리다이렉트로 단일화하고 HTTPS 페이지 내 `http://` 혼합을 금지한다. `og:image`는 래스터(`.jpg`/`.png`/`.webp`, `.svg` 금지)·`150×150px` 초과·`5,000 byte` 이상·`3:1` 이내·절대 URL을 사용하고, 파비콘은 ICO/PNG 1:1 `96×96px+` & `48`배수·동일 `rel` 1개·절대 경로를 유지한다. RSS 피드를 제공하면 `/rss.xml` `HTTP 200`·동일 도메인·`<head>` `<link rel="alternate" type="application/rss+xml">`을 확인한다.
+4. **구조화 데이터 기준:** `BreadcrumbList` 1단계 `name`은 `'홈'`·`'top'` 대신 사이트·단지 식별명을 쓰고, 루트 `WebSite` 1개 블록, 단지 고유 주소 `PostalAddress` 권장, `FAQPage` 질문 공식 단지명 포함 및 가시 본문 1:1 일치를 점검한다.
+5. **배포 후 공식 외부 도구 점검 (`answer/9128668#additional_tools`·네이버 웹마스터 도구):**
+   - **Google:** Search Console URL 검사 도구(**실제 URL 테스트**), **리치 결과 테스트(Rich Results Test)**, **Schema Markup Validator**, **직접 조치·보안 문제·Core Web Vitals** 확인(도메인 속성에서 보이지 않는 추가/레거시 도구는 URL 접두어 속성 병행 확인).
+   - **네이버:** 서치어드바이저 **웹 페이지 최적화(사이트 간단 체크)**, **URL 검사**, **`robots.txt` 수집·검증**, 네이버 검색 `site:<실제도메인>` 질의로 제목·설명 중복/잘림 점검.
+   - 문서 수정·빌더 코드 반영·로컬 검증·운영 배포·공식 외부 도구 점검·수집 요청·실제 색인·검색 성과는 반드시 구분해 `DEPLOYMENT_STATUS.md`에 기록한다.

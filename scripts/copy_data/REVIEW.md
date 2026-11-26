@@ -7,7 +7,7 @@
 python3 scripts/page_text.py NN            # 이 번호의 12개 페이지 전체를 읽는 순서대로 출력
 python3 scripts/page_text.py NN price      # 한 페이지만
 ```
-작성 기준은 `scripts/copy_data/BRIEF.md`(독자·말투·지켜야 할 것)와 `/Users/matowe/Desktop/ThaiLiveNow/한국어.md`다. 이 번호의 독자·말투는 BRIEF.md 표와 `concepts/voice.json`에 있다.
+작성 기준은 `scripts/copy_data/BRIEF.md`(독자·말투·지켜야 할 것)와 저장소 내부 정본 `KOREAN_COPY_GUIDE.md`(2026-11-26 STE80 보강 포함, 이전 `/Users/matowe/Desktop/ThaiLiveNow/한국어.md` 원칙 내재화)다. 이 번호의 독자·말투는 BRIEF.md 표와 `concepts/voice.json`에 있다.
 
 ## 검수 항목 (모두 본다)
 1. **사실 대조**: 가격·세대수·면적·날짜·주소·시설·입주 예정월을 원본과 맞춘다. 원본은 `concepts/research/20261022-natural-korean/before/editorial/NN.json`과 `concepts/source-data.json`이다. 원본에 없거나 다른 숫자, 지어낸 서비스·시설·시간·요금·경험, 단정 표현("가깝다", "편하다", "안전하다")을 찾아 고치거나 뺀다. 지도·도면만으로 거리·학군·이동시간을 단정한 곳도 고친다.
@@ -19,6 +19,7 @@ python3 scripts/page_text.py NN price      # 한 페이지만
 7. **검사 맞춤으로 어색해진 곳**: 기계 검사를 통과시키려고 억지로 바꾼 표현(예: 질문을 일부러 "~습니까"로 맞춘 것, 같은 뜻의 지시를 "~면 돼요"로만 바꾼 것)이 자연스럽지 않으면 자연스럽게 다시 쓴다. 검사를 통과하는 것이 목적이 아니다.
 8. **홈**: 제목·H1·첫 소개·첫 질문과 답·메타 설명이 이 번호의 독자에게 바로 말을 거는지, 서로 같은 이야기를 하는지.
 9. **계산기 4종**: 소개·FAQ·표 설명이 이 번호의 독자 관점인지, 제목의 검색 표현과 H1·본문이 같은 주제인지.
+10. **구글·네이버 메타 & STE80 점검**: 단순 미기재 문장·FAQ가 3단 해설(일반 제도 배경 → 공식 자료 포인트 → 확인 질문)로 풀려 있는지, 모든 정보성 FAQ 질문에 공식 단지명이 들어 있는지, `description` `80~120자`(앞 `60~80자` 직답)·`"~정리했습니다"` 반복·동일 키워드 2회 이상 반복·`title`=`description` 동일 작성·같은 어미 3연속이 없는지.
 
 ## 고치는 방법
 - 수정 가능한 파일은 `scripts/copy_data/NN.py` 하나뿐이다. 구조(카드·블록·문단·FAQ 개수)와 `TOP['analysis']` 문단 수는 바꾸지 않는다. 출처·확인일·음성은 파일에 없다.

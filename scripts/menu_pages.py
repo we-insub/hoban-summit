@@ -4,12 +4,23 @@ from pathlib import Path
 from urllib.parse import urljoin,urlsplit
 from bs4 import BeautifulSoup
 from xml.sax.saxutils import escape
+from site_branding import favicon_links,copy_root_favicon
+from page_contract import (
+    SITE_NAME,
+    load_verification,
+    render_404_html,
+    render_redirects,
+    render_robots_txt,
+    robots_meta_tags,
+    route_og_image,
+)
 ROOT=Path(__file__).resolve().parents[1]
 def soup(s): return BeautifulSoup(s,'html.parser')
 def fragment(s): return soup(s)
-def split_version(ident):
+def split_version(ident,publish=False):
  conf=json.loads((ROOT/f'concepts/routes/{ident}.json').read_text())
- assert conf['mode']=='local-preview','Publishing requires a separate reviewed release'
+ if not publish:
+  assert conf['mode']=='local-preview','Publishing requires a separate reviewed release'
  editorial=json.loads((ROOT/f'concepts/editorial/{ident}.json').read_text())
  tools=json.loads((ROOT/'concepts/tools-pages.json').read_text())
  tool_copy=json.loads((ROOT/'concepts/tools-copy.json').read_text())[ident]
@@ -31,6 +42,8 @@ def split_version(ident):
  pages=conf['pages'];origin=conf['public_origin'];routes={p['section']:p for p in pages}
  for folder,base in [(ROOT/f'concepts/{ident}',f'/concepts/{ident}/'),(ROOT/f'dist/hoban/{ident}','/')]:
   original=soup((folder/'index.html').read_text());sections={k:copy.deepcopy(original.select_one('section#'+('cost' if k=='calculator' else k))) for k in routes}
+  hero_el=original.select_one('img.hero-image')
+  hero_asset=Path(urlsplit(hero_el['src']).path).name if hero_el and hero_el.get('src') else None
   for key,sec in sections.items(): assert sec is not None,key
   enriched=bool(editorial.get('enrichment_revision'))
   if enriched:
@@ -123,16 +136,45 @@ def split_version(ident):
    for el in doc.select('a[href]'):
     if re.match(r'^https?://(www\.)?mohamoa\.com(/|$)',el['href']) and not el.find_parent('aside',class_='report-audio'):el['rel']=['nofollow','noopener']
    absolute_attrs(doc)
-  def metadata(doc,title,desc,url,h1,faqs):
+   for el in doc.select('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]'):el.decompose()
+   doc.head.append(fragment(favicon_links(base if base!='/' else origin)))
+   for name,val in load_verification(ident).items():
+    if not doc.head.select_one(f'meta[name="{name}"]'):doc.head.append(doc.new_tag('meta',attrs={'name':name,'content':val}))
+  def metadata(doc,title,desc,url,h1,faqs,route_key=None,tool_label=None):
    doc.title.string=title
    doc.select_one('meta[name="description"]')['content']=desc
-   for el in doc.select('link[rel="canonical"], meta[property="og:url"], script[type="application/ld+json"]'):el.decompose()
+   for el in doc.select('link[rel="canonical"], meta[name="keywords"], meta[name="robots"], meta[name="googlebot"], meta[property^="og:"], meta[name^="twitter:"], script[type="application/ld+json"]'):el.decompose()
+   doc.head.append(fragment(robots_meta_tags(publish=publish)))
    doc.head.append(doc.new_tag('link',rel='canonical',href=url))
-   doc.head.append(doc.new_tag('meta',property='og:url',content=url))
-   doc.select_one('meta[property="og:title"]')['content']=title
-   doc.select_one('meta[property="og:description"]')['content']=desc
-   graph=[{'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':desc,'inLanguage':'ko-KR'},
-    {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'호반써밋 첨단3지구','item':origin+'/'}]+([{'@type':'ListItem','position':2,'name':h1,'item':url}] if url!=origin+'/' else [])}]
+   img_file,img_alt=route_og_image(ident,route_key,hero_asset)
+   img_url=origin+'/assets/'+img_file
+   for prop,val in [('og:type','website'),('og:locale','ko_KR'),('og:site_name',SITE_NAME),('og:title',title),('og:description',desc),('og:url',url),('og:image',img_url),('og:image:alt',img_alt)]:
+    doc.head.append(doc.new_tag('meta',property=prop,content=val))
+   for name,val in [('twitter:card','summary_large_image'),('twitter:title',title),('twitter:description',desc),('twitter:image',img_url),('twitter:image:alt',img_alt)]:
+    doc.head.append(doc.new_tag('meta',attrs={'name':name,'content':val}))
+   graph=[]
+   if url==origin+'/':
+    graph.append({'@type':'WebSite','@id':origin+'/#website','url':origin+'/','name':SITE_NAME,'alternateName':'호반써밋 첨단3지구','inLanguage':'ko-KR','publisher':{'@type':'Organization','@id':origin+'/#organization','name':'모하모아','url':'https://mohamoa.com/'}})
+   webpage={'@type':'WebPage','@id':url+'#webpage','url':url,'name':title,'description':desc,'inLanguage':'ko-KR','isPartOf':{'@id':origin+'/#website'}}
+   extra_nodes=[]
+   if route_key=='overview':
+    place_a7={'@type':'Place','@id':origin+'/overview/#place-a7','name':'호반써밋 첨단3지구 A7BL','address':{'@type':'PostalAddress','addressRegion':'광주광역시','addressLocality':'북구 월출동','streetAddress':'첨단3지구 A7BL','addressCountry':'KR'}}
+    place_a8={'@type':'Place','@id':origin+'/overview/#place-a8','name':'호반써밋 첨단3지구 A8BL','address':{'@type':'PostalAddress','addressRegion':'전라남도','addressLocality':'장성군 진원면','streetAddress':'첨단3지구 A8BL','addressCountry':'KR'}}
+    webpage['about']=[{'@id':place_a7['@id']},{'@id':place_a8['@id']}]
+    extra_nodes.extend([place_a7,place_a8])
+   elif route_key=='directions':
+    place_mh={'@type':'Place','@id':origin+'/visit/#modelhouse','name':'호반써밋 첨단3지구 모델하우스','address':{'@type':'PostalAddress','addressRegion':'광주광역시','addressLocality':'서구','streetAddress':'마륵동 164-11','addressCountry':'KR'}}
+    webpage['about']={'@id':place_mh['@id']}
+    extra_nodes.append(place_mh)
+   graph.append(webpage)
+   graph.extend(extra_nodes)
+   crumbs=[{'@type':'ListItem','position':1,'name':'호반써밋 첨단3지구','item':origin+'/'}]
+   if tool_label:
+    crumbs.append({'@type':'ListItem','position':2,'name':'분양계산기','item':origin+'/calculator/'})
+    crumbs.append({'@type':'ListItem','position':3,'name':h1,'item':url})
+   elif url!=origin+'/':
+    crumbs.append({'@type':'ListItem','position':2,'name':h1,'item':url})
+   graph.append({'@type':'BreadcrumbList','itemListElement':crumbs})
    if faqs:graph.append({'@type':'FAQPage','mainEntity':[{'@type':'Question','name':f['question'],'acceptedAnswer':{'@type':'Answer','text':f['answer']}} for f in faqs]})
    tag=doc.new_tag('script',type='application/ld+json');tag.string=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<','\\u003c');doc.head.append(tag)
   def faq(doc,items):
@@ -157,12 +199,12 @@ def split_version(ident):
   faqs=[{'question':editorial['question'],'answer':editorial['answer']}]+editorial['faqs']
   home_h1=editorial.get('home_h1','호반써밋 첨단3지구')
   home.select_one('h1').string=home_h1
-  metadata(home,editorial['title'],editorial['description'],origin+'/',home_h1,faqs)
+  metadata(home,editorial['title'],editorial['description'],origin+'/',home_h1,faqs,route_key=None)
   (folder/'index.html').write_text(voice(str(home)))
   for p in pages:
    key=p['section'];m=editorial['sections'][key];doc=copy.deepcopy(original);main=doc.select_one('main#content');main.clear()
    header=doc.new_tag('header');header['class']=['detail-header','section-wrap']
-   bc=doc.new_tag('nav',attrs={'aria-label':'현재 위치'});a=doc.new_tag('a',href=base);a.string='홈';bc.append(a);bc.append(' / '+p['label']);header.append(bc)
+   bc=doc.new_tag('nav',attrs={'aria-label':'현재 위치'});a=doc.new_tag('a',href=base);a.string='호반써밋 첨단3지구';bc.append(a);bc.append(' / '+p['label']);header.append(bc)
    h=doc.new_tag('h1');h.string=p['h1'];header.append(h)
    lead=doc.new_tag('p');lead.string=('주택형별 공급금액과 납부 조건을 정리했어요. 가진 현금과 대출을 넣어 필요한 돈을 계산하고 싶다면 분양계산기가 있어요.' if key=='cost' else m['intro']);header.append(lead);main.append(header)
    content=copy.deepcopy(sections[key]);content.select_one('.section-heading').decompose();content.select_one('.section-answer h3').name='h2';main.append(content)
@@ -178,12 +220,12 @@ def split_version(ident):
     if other==p:continue
     a=doc.new_tag('a',href=base+other['slug']+'/');a.string=other['label']+' ↗';related.append(a)
    main.append(related)
-   shared(doc,key);metadata(doc,p['title'],p['description'],origin+'/'+p['slug']+'/',p['h1'],faqs)
+   shared(doc,key);metadata(doc,p['title'],p['description'],origin+'/'+p['slug']+'/',p['h1'],faqs,route_key=key)
    dest=folder/p['slug'];dest.mkdir(exist_ok=True);(dest/'index.html').write_text(voice(str(doc)))
   for t in tools['pages']:
    doc=copy.deepcopy(original);main=doc.select_one('main#content');main.clear()
    header=doc.new_tag('header');header['class']=['detail-header','section-wrap']
-   bc=doc.new_tag('nav',attrs={'aria-label':'현재 위치'});a=doc.new_tag('a',href=base);a.string='홈';bc.append(a);bc.append(' / '+tools['label']+' / '+t['label']);header.append(bc)
+   bc=doc.new_tag('nav',attrs={'aria-label':'현재 위치'});a=doc.new_tag('a',href=base);a.string='호반써밋 첨단3지구';bc.append(a);bc.append(' / '+tools['label']+' / '+t['label']);header.append(bc)
    h=doc.new_tag('h1');h.string=t['h1'];header.append(h)
    lead=doc.new_tag('p');lead.string=t['intro'];header.append(lead);main.append(header)
    tool_section=fragment('<section class="section-wrap tool-section" id="'+t['tool']+'-tool"><h2 class="sr-only">'+t['label']+'</h2><div data-tool="'+t['tool']+'"'+(' data-areas="'+t['areas']+'"' if t.get('areas') else '')+'></div><noscript><p>계산기는 자바스크립트가 켜져 있어야 움직여요.</p></noscript></section>')
@@ -193,10 +235,12 @@ def split_version(ident):
    for href,text in [(base+'calculator/',tools['cost_label'])]+[(base+o['slug']+'/',o['label']) for o in tools['pages'] if o is not t]+[(base+'price/','분양가'),(base+'visit/','오시는 길')]:
     a=doc.new_tag('a',href=href);a.string=text+' ↗';related.append(a)
    main.append(related)
-   shared(doc,t['tool']);metadata(doc,t['title'],t['description'],origin+'/'+t['slug']+'/',t['h1'],t['faqs'])
+   shared(doc,t['tool']);metadata(doc,t['title'],t['description'],origin+'/'+t['slug']+'/',t['h1'],t['faqs'],route_key=t['tool'],tool_label=t['label'])
    dest=folder/t['slug'];dest.mkdir(exist_ok=True);(dest/'index.html').write_text(voice(str(doc)))
+  copy_root_favicon(folder/'branding',folder)
   urls=[origin+'/']+[origin+'/'+p['slug']+'/' for p in pages]+[origin+'/'+t['slug']+'/' for t in tools['pages']]
-  xml='<?xml version="1.0" encoding="UTF-8"?>\n<!-- Local release candidate; do not submit before production noindex and live URL checks. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(u)+'</loc></url>' for u in urls)+'</urlset>\n'
+  comment='' if publish else '<!-- Local release candidate; do not submit before production noindex and live URL checks. -->\n'
+  xml='<?xml version="1.0" encoding="UTF-8"?>\n'+comment+'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(u)+'</loc></url>' for u in urls)+'</urlset>\n'
   (folder/'sitemap.xml').write_text(xml)
   if base=='/':
    used=''.join(p.read_text(errors='ignore') for p in folder.rglob('index.html'))
@@ -204,7 +248,9 @@ def split_version(ident):
     if f.name not in used:f.unlink()
   if base=='/':
    for name in ['multipage.js','multipage.css','popup-preference.js','tools.css','mohamoa-tools.js']+(['enriched.css','mohamoa-calculator.js'] if enriched else []):shutil.copy2(ROOT/'concepts'/name,folder/name)
-   (folder/'robots.txt').write_text('User-agent: *\nAllow: /\n# Local draft: noindex in HTML and headers; sitemap is a release candidate, not submitted.\n')
+   (folder/'robots.txt').write_text(render_robots_txt(origin,publish=publish))
+   (folder/'404.html').write_text(render_404_html())
+   (folder/'_redirects').write_text(render_redirects(origin))
  print(ident+': home + 8 static detail pages + 3 calculator tool pages, draft sitemap and per-URL metadata built')
  # Keep the brief generated from the same route/editorial source as the pages.
  from sale_content import REFS
