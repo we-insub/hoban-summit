@@ -121,7 +121,8 @@ reservationForm.addEventListener('submit', async (event) => {
     consentVersion: consentPolicy.version,
     interest: String(values.get('interest') || ''),
     sourceVariant: String(window.RESERVATION_CONFIG?.sourceVariant || ''),
-    website: String(values.get('website') || '')
+    website: String(values.get('website') || ''),
+    ...(typeof window.__MOHAMOA_GET_ATTRIBUTION === 'function' ? { attribution: window.__MOHAMOA_GET_ATTRIBUTION() } : {})
   };
   reservationStatus.classList.remove('is-error');
   if (!/^[가-힣]{1,6}$/.test(payload.name) || !/^[0-9]{3}-[0-9]{4}-[0-9]{4}$/.test(payload.phone)) {
@@ -158,7 +159,15 @@ reservationForm.addEventListener('submit', async (event) => {
     reservationForm.reset();
     updatePhoneAdChoice();
     pendingRequest = null;
-    reservationStatus.textContent = '상담 예약 신청이 접수되었습니다. 방문 일정은 상담 후 확정됩니다.';
+    reservationStatus.textContent = window.__MOHAMOA_CONSULT_MODE === 'quick'
+      ? '빠른 상담 신청이 접수되었습니다. 담당자가 확인 후 연락드리겠습니다.'
+      : '상담 예약 신청이 접수되었습니다. 방문 일정은 상담 후 확정됩니다.';
+    window.__MOHAMOA_TRACK?.('reservation_submit', {
+      id: result.id,
+      interest: payload.interest,
+      mode: window.__MOHAMOA_CONSULT_MODE || 'booking',
+      ctaPosition: window.__MOHAMOA_LAST_CTA || ''
+    });
   } catch (error) {
     reservationStatus.classList.add('is-error');
     reservationStatus.textContent = error.name === 'TimeoutError' || error instanceof TypeError
@@ -167,6 +176,6 @@ reservationForm.addEventListener('submit', async (event) => {
   } finally {
     submitting = false;
     reservationSubmit.disabled = false;
-    reservationSubmit.textContent = '예약';
+    reservationSubmit.textContent = window.__MOHAMOA_CONSULT_MODE === 'quick' ? '빠른 상담 신청' : '상담예약 신청';
   }
 });

@@ -6,5 +6,85 @@
   "rendered-exterior-02": {
     "width": 1768,
     "height": 889
+  },
+  "location": {
+    "width": 1440,
+    "height": 1002,
+    "orig_width": 2477,
+    "orig_height": 1724,
+    "small_w": 960,
+    "max_w": 1440
+  },
+  "block-a7": {
+    "width": 1200,
+    "height": 1735,
+    "orig_width": 1200,
+    "orig_height": 1735,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "block-a8": {
+    "width": 1200,
+    "height": 1735,
+    "orig_width": 1200,
+    "orig_height": 1735,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "official-community-a7": {
+    "width": 1200,
+    "height": 768,
+    "orig_width": 1200,
+    "orig_height": 768,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "official-community-a8": {
+    "width": 1200,
+    "height": 768,
+    "orig_width": 1200,
+    "orig_height": 768,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "unit-84a": {
+    "width": 1200,
+    "height": 1543,
+    "orig_width": 1200,
+    "orig_height": 1543,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "unit-84b": {
+    "width": 1200,
+    "height": 1543,
+    "orig_width": 1200,
+    "orig_height": 1543,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "unit-117a": {
+    "width": 1200,
+    "height": 1543,
+    "orig_width": 1200,
+    "orig_height": 1543,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "unit-117b": {
+    "width": 1200,
+    "height": 1543,
+    "orig_width": 1200,
+    "orig_height": 1543,
+    "small_w": 960,
+    "max_w": 1200
+  },
+  "unit-135": {
+    "width": 1200,
+    "height": 1543,
+    "orig_width": 1200,
+    "orig_height": 1543,
+    "small_w": 960,
+    "max_w": 1200
   }
 }

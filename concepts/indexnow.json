@@ -1,4 +1,16 @@
 {
  "key": "7390bd11fdce8a87edf9793730227a16",
- "note": "IndexNow key shared by 01-10 hosts. The builder writes <key>.txt to each dist root."
+ "keys": {
+  "01": "7390bd11fdce8a87edf9793730227a16",
+  "02": "a4f82e19c3b04d7e912a6b8c4e5f1022",
+  "03": "b9c14d32e7a84f018c5d2e9a7f3b2103",
+  "04": "c2e67a45d1f94b239a0e4c8d1b5f3204",
+  "05": "d5f89b56e2a14c34ab1f5d9e2c6a4305",
+  "06": "e8a01c67f3b24d45bc2a6e0f3d7b5406",
+  "07": "f1b23d78a4c34e56cd3b7f1a4e8c6507",
+  "08": "12c34e89b5d44f67de4c8a2b5f9d7608",
+  "09": "23d45f90c6e54078ef5d9b3c6a0e8709",
+  "10": "34e56a01d7f64189f06e0c4d7b1f9810"
+ },
+ "note": "Per-host IndexNow keys for 01-10. The builder writes each host's own <key>.txt to dist root."
 }

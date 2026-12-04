@@ -21,14 +21,16 @@ def verify(ident):
  for t in tools['pages']:
   t.update(tool_copy[t['tool']]);assert 0<len(t['description'])<=150 and len(t['faqs'])>=3,(ident,t['tool'])
  tool_slugs={t['slug']+'/':t for t in tools['pages']}
+ guides=json.loads((ROOT/'concepts/guides.json').read_text(encoding='utf-8')).get(ident,[])
+ guide_slugs={'guide/'}|{f'guide/{g["slug"]}/' for g in guides}
  for folder,base in [(ROOT/f'concepts/{ident}',f'/concepts/{ident}/'),(ROOT/f'dist/hoban/{ident}','/')]:
   assert Image.open(folder/'branding/favicon-96.png').size==(96,96),(folder,'favicon-96 size')
   assert Image.open(folder/'branding/apple-touch-icon.png').size==(180,180),(folder,'apple-touch-icon size')
   assert Image.open(folder/'branding/favicon.ico').ico.sizes()=={(16,16),(32,32),(48,48)},(folder,'favicon.ico sizes')
   assert (folder/'favicon.ico').exists(),(folder,'root favicon.ico missing')
-  all_routes=['']+[p['slug']+'/' for p in pages]+list(tool_slugs);titles=set();descriptions=set();popup_hashes=set()
+  all_routes=['']+[p['slug']+'/' for p in pages]+list(tool_slugs)+['guide/']+[f'guide/{g["slug"]}/' for g in guides];titles=set();descriptions=set();popup_hashes=set()
   for route in all_routes:
-   doc=BeautifulSoup((folder/route/'index.html').read_text(),'html.parser');head=doc.head;url=origin+'/'+route
+   doc=BeautifulSoup((folder/route/'index.html').read_text(encoding='utf-8'),'html.parser');head=doc.head;url=origin+'/'+route
    for query in ['title','meta[name="description"]','meta[name="robots"]','link[rel="canonical"]','meta[property="og:title"]','meta[property="og:url"]']:
     assert len(head.select(query))==1,(route,query)
    assert len(doc.select('h1'))==1,(route,'H1 count')
@@ -56,10 +58,15 @@ def verify(ident):
    assert [p['section'] for p in pages if p['section'] not in ['cost','calculator']]==[k for k in profile['menu'] if k!='mohamoa'], 'existing menu order changed'
    assert [e['href'] for e in doc.select('.desktop-nav a')]==[e['href'] for e in doc.select('#mobile-menu a')]==expected
    is_tool=route in tool_slugs
+   is_guide=route in guide_slugs
    if is_tool:
     t=tool_slugs[route];assert doc.h1.text==t['h1'] and doc.title.text==t['title'] and doc.select_one('[data-tool="'+t['tool']+'"]') and doc.select_one('script[src$="mohamoa-tools.js"]')
+    assert doc.select_one('.ssr-ref-table'),(route,'SSR table missing on tool page')
+   elif is_guide:
+    assert doc.h1 and doc.select_one('.inline-cta-box'),(route,'guide heading or inline CTA missing')
    elif route:
     p=next(p for p in pages if p['slug']+'/'==route);assert doc.h1.text==p['h1'];assert doc.select_one('#'+p['section'])
+    assert doc.select_one('.inline-cta-box'),(route,'inline CTA missing')
    if not is_tool and route=='calculator/':
     summary=doc.select_one('.calc-summary');assert summary,(route,'static price summary missing')
     text=summary.get_text(' ')
@@ -84,7 +91,7 @@ def verify(ident):
    with Image.open(img_file) as im:
     w,h=im.size
     assert w>150 and h>150 and max(w/h,h/w)<=3.0,(route,'og:image dimensions',w,h)
-   if route and not is_tool and editorial.get('enrichment_revision') and p['section']!='calculator':
+   if route and not is_tool and not is_guide and editorial.get('enrichment_revision') and p['section']!='calculator':
     m=editorial['sections'][p['section']]
     for block in m['details']:
      for paragraph in block['paragraphs']:assert paragraph in doc.get_text(), (route,'missing full paragraph')
@@ -139,13 +146,19 @@ def verify(ident):
       assert '호반써밋 첨단3지구' in f['name'],(route,'FAQ question missing complex name',f['name'])
   assert len(titles)==len(descriptions)==len(all_routes)
   assert len(popup_hashes)==1,'booking form must remain identical on all routes'
-  locs=[e.text for e in ET.parse(folder/'sitemap.xml').findall('.//{*}loc')]
+  sm_tree=ET.parse(folder/'sitemap.xml')
+  locs=[e.text for e in sm_tree.findall('.//{*}loc')]
+  lastmods=[e.text for e in sm_tree.findall('.//{*}lastmod')]
   assert set(locs)=={origin+'/'+route for route in all_routes} and len(locs)==len(all_routes)
+  assert len(lastmods)==len(all_routes) and all(lastmods),(folder,'sitemap lastmod missing')
+  assert (folder/'rss.xml').exists() and '<rss version="2.0"' in (folder/'rss.xml').read_text(encoding='utf-8'),(folder,'rss.xml invalid')
+  assert (folder/'llms.txt').exists() and origin in (folder/'llms.txt').read_text(encoding='utf-8'),(folder,'llms.txt invalid')
   if base=='/':
+   assert (folder/'site-bundle.css').exists() and (folder/'site-bundle.js').exists(),(folder,'CSS/JS bundle missing')
    rp=RobotFileParser()
    rp.parse((folder/'robots.txt').read_text().splitlines())
    for bot in ALLOWED_SEARCH_BOTS+ALLOWED_AI_BOTS:
-    for path in ['/','/styles.css','/assets/location.jpg','/branding/favicon-96.png','/favicon.ico']:
+    for path in ['/','/styles.css','/assets/location-1440.webp','/branding/favicon-96.png','/favicon.ico']:
      assert rp.can_fetch(bot,origin+path),(folder,bot,path,'must be allowed')
    for bot in BLOCKED_SCRAPER_BOTS:
     assert not rp.can_fetch(bot,origin+'/'),(folder,bot,'must be disallowed')
@@ -158,7 +171,7 @@ def verify(ident):
    host=urlsplit(origin).netloc.removeprefix('www.')
    redir=(folder/'_redirects').read_text()
    assert f'http://{host}/*' in redir and f'http://www.{host}/*' in redir and f'https://www.{host}/*' in redir and '301!' in redir,(folder,'_redirects invalid')
-  print(f'{folder}: 12 URLs / head metadata / canonical / H1 / menus / resources / FAQ / unchanged popup passed')
+  print(f'{folder}: {len(all_routes)} URLs / head metadata / canonical / H1 / menus / RSS / llms.txt / FAQ / unchanged popup passed')
  baseline=json.loads((ROOT/'references/menu-pages-20261021/booking-form-before-all.json').read_text())
  form=BeautifulSoup((ROOT/f'concepts/{ident}/index.html').read_text(),'html.parser').select_one('.reservation-form')
  assert hashlib.sha256(str(form).encode()).hexdigest()==baseline[ident], 'booking form changed'

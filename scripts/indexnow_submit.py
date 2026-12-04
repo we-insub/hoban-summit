@@ -28,7 +28,9 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--version', choices=[str(n).zfill(2) for n in range(1, 11)])
 parser.add_argument('--submit', action='store_true', help='actually send to Bing and Naver when every check passes')
 args = parser.parse_args()
-KEY = json.loads((BASE / 'indexnow.json').read_text())['key']
+KEY_CONF = json.loads((BASE / 'indexnow.json').read_text())
+DEFAULT_KEY = KEY_CONF['key']
+HOST_KEYS = KEY_CONF.get('keys', {})
 
 
 def fetch(url):
@@ -59,14 +61,15 @@ def local_file(folder, url):
 
 
 def check_version(ident):
+ key = HOST_KEYS.get(ident, DEFAULT_KEY)
  folder = ROOT / 'dist' / 'hoban' / ident
  urls = [e.text for e in ET.parse(folder / 'sitemap.xml').findall('.//{*}loc')]
  host = urlparse(urls[0]).netloc
  problems = []
  if 'noindex' in (folder / '_headers').read_text().lower():
   problems.append('local build is still noindex (_headers): not a release build')
- status, _, body = fetch(f'https://{host}/{KEY}.txt')
- if status != 200 or body.strip() != KEY:
+ status, _, body = fetch(f'https://{host}/{key}.txt')
+ if status != 200 or body.strip() != key:
   problems.append(f'key file not served on live host (HTTP {status})')
  for url in urls:
   local = signature(local_file(folder, url).read_text())
@@ -85,8 +88,9 @@ def check_version(ident):
  return host, urls, problems
 
 
-def submit(host, urls):
- payload = json.dumps({'host': host, 'key': KEY, 'keyLocation': f'https://{host}/{KEY}.txt', 'urlList': urls}).encode()
+def submit(ident, host, urls):
+ key = HOST_KEYS.get(ident, DEFAULT_KEY)
+ payload = json.dumps({'host': host, 'key': key, 'keyLocation': f'https://{host}/{key}.txt', 'urlList': urls}).encode()
  results = {}
  for name, endpoint in ENDPOINTS.items():
   req = urllib.request.Request(endpoint, data=payload, headers={'Content-Type': 'application/json; charset=utf-8', 'User-Agent': UA})
@@ -114,7 +118,7 @@ for ident in versions:
   if len(problems) > 6:
    print(f'   - ... {len(problems) - 6} more')
  elif args.submit:
-  record['submitted'] = submit(host, urls)
+  record['submitted'] = submit(ident, host, urls)
   print(f'{ident} {host}: submitted {len(urls)} URLs -> {record["submitted"]}')
  else:
   print(f'{ident} {host}: ready, {len(urls)} URLs match (dry run, add --submit to send)')

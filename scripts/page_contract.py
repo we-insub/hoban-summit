@@ -2,7 +2,8 @@
 import html
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -10,23 +11,40 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 
 SITE_NAME = '호반써밋 첨단3지구 · 모하모아'
+SITE_NAMES = {
+    '01': '호반써밋 첨단3지구 종합안내',
+    '02': '첨단3지구 호반써밋 자금플랜',
+    '03': '호반써밋 첨단3지구 타입가이드',
+    '04': '첨단3지구 A7·A8 블록비교',
+    '05': '첨단3지구 신혼부부 분양예산',
+    '06': '호반써밋 첨단3지구 평면·평수',
+    '07': '첨단3지구 생활·학군안내',
+    '08': '호반써밋 첨단3지구 커뮤니티',
+    '09': '첨단3지구 모델하우스 방문안내',
+    '10': '호반써밋 첨단3지구 단지비교',
+}
+SAME_AS_URLS = [
+    'https://youtube.com/@mohamoa_kreepy',
+    'https://blog.naver.com/zerosq00p',
+    'https://www.instagram.com/remon.realestate/',
+]
 ALLOWED_SEARCH_BOTS = ['Googlebot', 'Googlebot-Image', 'Yeti', 'Daumoa', 'Bingbot', 'Applebot']
 ALLOWED_AI_BOTS = [
     'OAI-SearchBot',
     'ChatGPT-User',
+    'GPTBot',
     'PerplexityBot',
     'Perplexity-User',
     'Claude-SearchBot',
     'Claude-User',
+    'ClaudeBot',
     'Google-Extended',
+    'meta-externalagent',
+    'Amazonbot',
 ]
 BLOCKED_SCRAPER_BOTS = [
     'Bytespider',
     'CCBot',
-    'GPTBot',
-    'ClaudeBot',
-    'meta-externalagent',
-    'Amazonbot',
     'AhrefsBot',
     'SemrushBot',
     'MJ12bot',
@@ -35,12 +53,16 @@ BLOCKED_SCRAPER_BOTS = [
     'DataForSeoBot',
 ]
 RASTER_EXTENSIONS = ('.jpg', '.jpeg', '.png', '.webp')
-NOTO_SANS_KR_HREF = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300..900&display=swap'
+NOTO_SANS_KR_HREF = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap'
 NOTO_SANS_KR_LINKS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     f'<link rel="stylesheet" href="{NOTO_SANS_KR_HREF}">'
 )
+
+
+def site_name(ident=None):
+    return SITE_NAMES.get(ident, SITE_NAME)
 
 
 def load_dates():
@@ -120,6 +142,71 @@ def render_redirects(origin):
     )
 
 
+def _rfc822(iso_date):
+    d = date.fromisoformat(iso_date)
+    dt = datetime(d.year, d.month, d.day, 9, 0, 0, tzinfo=timezone.utc)
+    return format_datetime(dt)
+
+
+def render_rss_xml(origin, ident, items, updated_at):
+    """Render valid RSS 2.0 XML for Naver Yeti and syndication discovery."""
+    brand = site_name(ident)
+    origin_clean = origin.rstrip('/')
+    channel_desc = f'{brand} — 호반써밋 첨단3지구 A7·A8BL 분양 정보 및 가이드'
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        '<channel>',
+        f'<title>{html.escape(brand)}</title>',
+        f'<link>{html.escape(origin_clean + "/")}</link>',
+        f'<description>{html.escape(channel_desc)}</description>',
+        '<language>ko</language>',
+        f'<lastBuildDate>{_rfc822(updated_at)}</lastBuildDate>',
+        f'<atom:link href="{html.escape(origin_clean + "/rss.xml")}" rel="self" type="application/rss+xml" />',
+    ]
+    for item in items:
+        pub = item.get('published_at') or updated_at
+        lines.extend([
+            '<item>',
+            f'<title>{html.escape(item["title"])}</title>',
+            f'<link>{html.escape(item["url"])}</link>',
+            f'<guid isPermaLink="true">{html.escape(item["url"])}</guid>',
+            f'<description>{html.escape(item["description"])}</description>',
+            f'<pubDate>{_rfc822(pub)}</pubDate>',
+            '</item>',
+        ])
+    lines.extend(['</channel>', '</rss>', ''])
+    return '\n'.join(lines)
+
+
+def render_llms_txt(origin, ident, items, updated_at):
+    """Render machine-readable llms.txt summary map for generative AI agents."""
+    brand = site_name(ident)
+    origin_clean = origin.rstrip('/')
+    lines = [
+        f'# {brand}',
+        '',
+        '> 호반써밋 첨단3지구(A7BL 광주 북구 월출동 356세대 / A8BL 전남 장성군 진원면 449세대, 총 805세대) 분양·평면·비용·모델하우스 정보 안내 사이트입니다. 본 사이트는 모하모아 독립 정보·상담 안내 채널입니다.',
+        '',
+        f'- 기준 입주자모집공고일: 2026-06-05 (문서 갱신일: {updated_at})',
+        '- 규제·분양조건: 비규제지역 · 공공택지 · 분양가상한제 적용 · 전매제한 1년 · 거주의무기간 없음 · 재당첨제한 10년',
+        '- 납부 조건: 계약금 5%(1차 1,000만원, 잔여 30일 이내) · 중도금 60%(6회) · 잔금 35%',
+        '- 주택형 기준층 분양가(확장비 별도): 84A 54,300만원(확장 919만원) / 84B 53,700만원(1,204만원) / 117A 68,900만원(1,286만원) / 117B 68,700만원(1,286만원) / 135 78,700만원(1,415만원)',
+        '- 모델하우스: 광주광역시 서구 마륵동 164-11 (10:00~17:30 · 상담 1600-5184)',
+        '',
+        '## 주요 페이지',
+    ]
+    for item in items:
+        lines.append(f'- [{item["title"]}]({item["url"]}): {item["description"]}')
+    lines.extend([
+        '',
+        '## 공식 운영 채널',
+        *[f'- {u}' for u in SAME_AS_URLS],
+        '',
+    ])
+    return '\n'.join(lines)
+
+
 def route_og_image(ident, route_key=None, hero_asset=None):
     """Return a raster asset filename and alt text tailored to version and route."""
     odd = int(ident) % 2 == 1
@@ -174,7 +261,7 @@ def apply_contract(page, editorial, dates=None):
     title_esc = html.escape(editorial['title'], quote=True)
     desc_esc = html.escape(editorial['description'], quote=True)
     alt_esc = html.escape('호반써밋 첨단3지구 단지 투시도', quote=True)
-    site_esc = html.escape(SITE_NAME, quote=True)
+    site_esc = html.escape(site_name(editorial.get('id')), quote=True)
     metadata = (
         '<link rel="canonical" href="' + html.escape(canonical, quote=True) + '">'
         '<meta property="og:url" content="' + html.escape(canonical, quote=True) + '">'

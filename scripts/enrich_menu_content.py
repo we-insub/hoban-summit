@@ -17,11 +17,15 @@ def augment(section,model,key,asset_base):
  body='<div class="expanded-reading" data-enrichment="20261022">'
  for d in model.get('details',[]):
   body+='<article class="reading-block"><h2>'+esc(d['title'])+'</h2>'+''.join('<p>'+esc(p)+'</p>' for p in d['paragraphs'])
-  body+='<p class="source-note">자료 확인 '+esc(d['checked_at'])+' · '+' · '.join('<a href="https://hobansummit-kjcd.co.kr/'+esc(r)+'" target="_blank" rel="noopener">'+('모집공고' if '.pdf' in r else '공식 안내')+' ↗</a>' for r in d['refs'])+'</p></article>'
+  body+='<p class="source-note">자료 확인 '+esc(d['checked_at'])+' · 공식 입주자모집공고 기준</p></article>'
  body+='</div>';container.append(frag(body))
  if key=='premium':
+  sizes=json.loads((ROOT/'concepts/assets/photo-sizes.json').read_text())
   for n in [7,8]:
-   container.append(frag('<figure class="official-image community-original"><a href="'+asset_base+'official-community-a'+str(n)+'.jpg" target="_blank" rel="noopener"><img src="'+asset_base+'official-community-a'+str(n)+'.jpg" alt="A'+str(n)+'블록 공식 커뮤니티 시설 구성도" loading="lazy"></a><figcaption>A'+str(n)+'블록 커뮤니티 시설 계획 · 이미지를 누르면 원본을 볼 수 있습니다.</figcaption></figure>'))
+   stem=f'official-community-a{n}'
+   dim=sizes.get(stem,{'width':1200,'height':768,'small_w':960,'max_w':1200})
+   w,h,sw,mw=dim['width'],dim['height'],dim.get('small_w',960),dim.get('max_w',dim['width'])
+   container.append(frag(f'<figure class="official-image community-original"><a href="{asset_base}{stem}.jpg" target="_blank" rel="noopener"><img src="{asset_base}{stem}-{mw}.webp" srcset="{asset_base}{stem}-{sw}.webp {sw}w, {asset_base}{stem}-{mw}.webp {mw}w" sizes="(max-width: 850px) 100vw, 65vw" width="{w}" height="{h}" alt="A{n}블록 공식 커뮤니티 시설 구성도" loading="lazy" decoding="async"></a><figcaption>A{n}블록 커뮤니티 시설 계획 · 이미지를 누르면 원본을 볼 수 있습니다.</figcaption></figure>'))
  if key=='cost':
   data=json.loads((ROOT/'concepts/source-data.json').read_text());exp={'84A':919,'84B':1204,'117A':1286,'117B':1286,'135':1415}
   from sale_content import table

@@ -14,7 +14,7 @@ REFS={
 }
 KICKERS=dict(zip(KEYS,['PROJECT','LOCATION','PREMIUM','SITE PLAN','UNIT PLAN','BUDGET','VISIT']))
 def sources(refs):
- return '<p class="source-note">공식 자료 확인일 2026.10.07 · '+' · '.join('<a href="'+OFFICIAL+p+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>' for p,label in refs)+'</p>'
+ return '<p class="source-note">공식 자료 확인일 2026.10.07 · '+' · '.join('<a href="'+OFFICIAL+p+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(label)+' ↗</a>' for p,label in refs)+'</p>'
 def heading(key,m):
  return '<div class="section-heading"><div><span class="section-number">01 / '+KICKERS[key]+'</span><h2>'+esc(m['title'])+'</h2></div><p>'+esc(m['intro'])+'</p></div>'
 def direct(key,m):
@@ -56,7 +56,7 @@ def render_sections(editorial,data,original):
    cost=cost.replace('옵션표나 별도 안내에서 확인한 비용을 입력해 주세요. 발코니 확장비, 옵션 비용, 세금은 자동으로 입력되지 않습니다.',esc(m['extras_intro']))
    result[key]=cost.replace('<section id="cost"','<section id="cost" data-content-revision="full-20261007"',1)
    continue
-  result[key]='<section id="'+key+'" data-content-revision="full-20261007" class="section-wrap">'+prefix+body+sources(REFS[key])+'</section>'
+  result[key]='<section id="'+key+'" data-content-revision="full-20261007" class="section-wrap">'+prefix+body+'</section>'
  # Each variant has authored questions, not a fixed subset of the old FAQ list.
  faqs=[{'question':editorial['question'],'answer':editorial['answer'],'refs':[r['path'] for r in editorial['refs']]}]+editorial['faqs']
  faq_html=''

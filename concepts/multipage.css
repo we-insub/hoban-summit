@@ -125,3 +125,50 @@ body.has-visit-bar{padding-bottom:96px}
 .calc-summary table.checklist{min-width:0}
 @media(max-width:767px){.calc-summary{padding:16px 14px}.calc-summary-cards{grid-template-columns:1fr}.calc-summary table.checklist th,.calc-summary table.checklist td{white-space:normal}}
 li,dd,dt,summary,figcaption{word-break:keep-all}
+
+/* AEO 30초 TL;DR 요약 · 팩트체크 · 평당가 표 · SSR 기준표 */
+.tldr-box{padding-top:26px!important;padding-bottom:26px!important;background:color-mix(in srgb,var(--wash,#eef2ee) 48%,#fff);border-bottom:1px solid #d8dfd9}
+.tldr-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.tldr-badge{display:inline-block;padding:4px 10px;border-radius:4px;background:var(--accent,#315e50);color:#fff;font-size:13px;font-weight:700}
+.tldr-head p{margin:0;font-size:15px;color:#41524c}
+.tldr-grid{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 16px}
+.tldr-item{padding:12px 14px;background:#fff;border:1px solid #dce3dd;border-radius:6px}
+.tldr-item dt{font-size:13px;font-weight:700;color:var(--accent,#315e50);margin-bottom:4px}
+.tldr-item dd{margin:0;font-size:15px;line-height:1.55;color:#172723}
+.factcheck-box,.spec-block{margin:28px 0;padding:22px 24px;border:1px solid #d5ddd7;border-radius:8px;background:#fbfcfa}
+.factcheck-box h2,.spec-block h2,.ssr-tool-guide h2{font-size:clamp(21px,2.2vw,26px);margin:0 0 10px;line-height:1.4}
+.ssr-tool-guide{margin-top:34px;padding-top:28px;border-top:1px solid #dce3dd}
+.ssr-tool-guide h3{font-size:19px;margin:22px 0 8px}
+.ssr-ref-table{width:100%;min-width:540px;border-collapse:collapse;font-size:15px;background:#fff;margin:10px 0}
+.ssr-ref-table caption{text-align:left;font-size:13.5px;color:#526367;padding-bottom:8px}
+.ssr-ref-table th,.ssr-ref-table td{padding:10px 12px;border-bottom:1px solid #e1e7e3;text-align:left;vertical-align:top}
+.ssr-ref-table thead th{background:color-mix(in srgb,var(--accent,#315e50) 12%,#fff);color:#172723;font-weight:700;white-space:nowrap}
+
+/* P0 인라인 CPA CTA 박스 */
+.inline-cta-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 24px;margin:28px auto!important;padding:24px 28px!important;border-radius:12px;background:linear-gradient(135deg,var(--deep2,#17352c),var(--deep,#102620));color:#fff}
+.inline-cta-copy{flex:1 1 360px;min-width:0}
+.inline-cta-kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#f1c97f;margin-bottom:6px}
+.inline-cta-copy h2{margin:0 0 8px;font-size:clamp(20px,2.2vw,26px);line-height:1.35;color:#fff}
+.inline-cta-copy p{margin:0;font-size:15.5px;line-height:1.65;color:#dde5e2}
+.inline-cta-gift{margin-top:8px!important;font-size:14px!important;color:#ffe4ab!important;font-weight:500}
+.inline-cta-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inline-cta-actions .primary{background:linear-gradient(135deg,#f1c97f,#d5a24a);color:#2d1d04;border:0;font-weight:800;min-height:48px;padding:0 20px;border-radius:8px;cursor:pointer}
+.inline-cta-actions .secondary{background:#fff;color:var(--deep,#102620);border:0;font-weight:700;min-height:48px;padding:0 18px;border-radius:8px;display:inline-flex;align-items:center;text-decoration:none}
+
+/* 모달 3버튼 스위치 */
+.visit-popup .modal-switch{display:flex;flex-wrap:wrap;gap:6px}
+.visit-popup .modal-switch button{flex:1 1 auto;font-size:13.5px;padding:9px 10px}
+
+/* P3 가이드 아카이브 & 상세 */
+.guide-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.guide-card{padding:22px;border:1px solid #d5ddd7;border-radius:8px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.guide-card h2{margin:0;font-size:21px;line-height:1.45}
+.guide-card p{margin:0;font-size:15.5px;line-height:1.7;color:#455550}
+.guide-meta{font-size:13px;color:#5c6e67}
+.guide-article-section{margin:24px 0}
+.guide-article-section h2{font-size:23px;margin:0 0 10px;line-height:1.45}
+.guide-article-section p{font-size:17px;line-height:1.85;margin:0 0 14px}
+.guide-summary-box{padding:18px 20px;border-left:4px solid var(--accent,#315e50);background:color-mix(in srgb,var(--wash,#eef2ee) 55%,#fff);margin-bottom:22px}
+.guide-summary-box p{margin:0;font-size:16.5px;line-height:1.75}
+@media(max-width:767px){.tldr-box{padding:20px 16px!important}.factcheck-box,.spec-block{padding:16px 14px}.inline-cta-box{padding:20px 16px!important}.inline-cta-actions{width:100%}.inline-cta-actions .primary,.inline-cta-actions .secondary{flex:1;justify-content:center}}
+

@@ -17,22 +17,104 @@
     } catch (_) { /* A browser storage restriction must not block closing. */ }
   }
 
+  // 유입 경로·UTM·CTA 전환 추적 초기화
+  const attrKey = 'hoban:attribution';
+  function initAttribution() {
+    try {
+      if (sessionStorage.getItem(attrKey)) return;
+      const qs = new URLSearchParams(location.search);
+      const utm = {};
+      for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
+        const v = qs.get(k);
+        if (v) utm[k] = v.slice(0, 80);
+      }
+      sessionStorage.setItem(attrKey, JSON.stringify({
+        landingPath: location.pathname.slice(0, 120),
+        referrer: (document.referrer || '').slice(0, 160),
+        utm
+      }));
+    } catch (_) { /* 저장소 제한 시 무시 */ }
+  }
+  initAttribution();
+  window.__MOHAMOA_GET_ATTRIBUTION = () => {
+    let baseAttr = {};
+    try { baseAttr = JSON.parse(sessionStorage.getItem(attrKey) || '{}'); } catch (_) {}
+    return {
+      ...baseAttr,
+      currentPath: location.pathname.slice(0, 120),
+      ctaPosition: window.__MOHAMOA_LAST_CTA || '',
+      consultMode: window.__MOHAMOA_CONSULT_MODE || 'booking'
+    };
+  };
+  window.__MOHAMOA_TRACK = (eventName, detail = {}) => {
+    const payload = { event: eventName, sourceVariant: window.RESERVATION_CONFIG?.sourceVariant || '', path: location.pathname, ...detail };
+    try { if (Array.isArray(window.dataLayer)) window.dataLayer.push(payload); } catch (_) {}
+    try { window.dispatchEvent(new CustomEvent('mohamoa:conversion', { detail: payload })); } catch (_) {}
+  };
+
   const switchers = [...document.querySelectorAll('[data-modal-mode]')];
   const phoneHint = document.querySelector('.modal-phone-only');
+  const submitBtn = form?.querySelector('.reservation-submit');
+  const visitInput = form?.elements?.visitDateTime;
+  const visitLabel = visitInput?.closest('label');
+  const blockSelect = document.querySelector('[data-modal-block]');
   const planAssetBase = byId('plan-image') ? new URL('.', byId('plan-image').src) : null;
   const syncModalScroll = () => document.body.classList.toggle('reservation-open', modal.classList.contains('is-open'));
   new MutationObserver(syncModalScroll).observe(modal, { attributes: true, attributeFilter: ['class'] });
   syncModalScroll();
   let returnFocus = null;
+  function defaultKstTomorrowMorning() {
+    const kstNow = new Date(Date.now() + 9 * 3600000);
+    kstNow.setUTCDate(kstNow.getUTCDate() + 1);
+    return kstNow.toISOString().slice(0, 10) + 'T10:00';
+  }
   function showMode(mode) {
-    form.hidden = mode !== 'booking'; phoneHint.hidden = mode !== 'phone';
+    window.__MOHAMOA_CONSULT_MODE = mode;
+    form.hidden = mode === 'phone';
+    phoneHint.hidden = mode !== 'phone';
     switchers.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.modalMode === mode)));
+    if (visitLabel && visitInput) {
+      if (mode === 'quick') {
+        visitLabel.hidden = true;
+        if (!visitInput.value || (visitInput.min && visitInput.value < visitInput.min)) {
+          visitInput.value = defaultKstTomorrowMorning();
+        }
+        visitInput.setCustomValidity('');
+        if (submitBtn) submitBtn.textContent = '빠른 상담 신청';
+      } else {
+        visitLabel.hidden = false;
+        if (submitBtn) submitBtn.textContent = '상담예약 신청';
+      }
+    }
   }
   switchers.forEach(button => button.addEventListener('click', () => showMode(button.dataset.modalMode)));
+  if (blockSelect && form?.elements?.interest) {
+    blockSelect.addEventListener('change', () => {
+      const blk = blockSelect.value;
+      const cur = form.elements.interest.value;
+      if (blk === 'A7' && !['84A', '84B'].includes(cur)) form.elements.interest.value = '84A';
+      else if (blk === 'A8' && !['117A', '117B', '135'].includes(cur)) form.elements.interest.value = '117A';
+    });
+  }
   document.querySelectorAll('[data-open-booking]').forEach(button => button.addEventListener('click', () => {
-    returnFocus = button; modal.classList.add('is-open'); showMode('booking');
-    form.elements.interest.value = byId('plan-unit')?.value || byId('budget-unit')?.value || byId('mohamoa-calculator')?.dataset.currentUnit || ''; form.elements.name.focus();
+    returnFocus = button;
+    window.__MOHAMOA_LAST_CTA = button.dataset.ctaPos || 'page-button';
+    const initialMode = button.dataset.ctaPos === 'bottom-consult' ? 'quick' : 'booking';
+    modal.classList.add('is-open');
+    showMode(initialMode);
+    const chosenUnit = byId('plan-unit')?.value || byId('budget-unit')?.value || byId('mohamoa-calculator')?.dataset.currentUnit || '';
+    form.elements.interest.value = chosenUnit;
+    if (blockSelect && chosenUnit) {
+      blockSelect.value = chosenUnit.startsWith('84') ? 'A7' : 'A8';
+    }
+    window.__MOHAMOA_TRACK('modal_open', { ctaPosition: window.__MOHAMOA_LAST_CTA, mode: initialMode, interest: chosenUnit });
+    form.elements.name.focus();
   }));
+  document.querySelectorAll('a[href^="tel:"]').forEach(link => {
+    link.addEventListener('click', () => {
+      window.__MOHAMOA_TRACK('tel_click', { href: link.getAttribute('href'), ctaPosition: link.dataset.ctaPos || 'tel-link' });
+    });
+  });
   function close() { saveDisplayPreference(); modal.classList.remove('is-open'); if (returnFocus) returnFocus.focus(); }
   document.querySelector('.modal-close').addEventListener('click', close);
   document.querySelector('[data-close-popup]').addEventListener('click', close);
@@ -90,9 +172,12 @@
   function updatePlan(id) {
     if (!planAssetBase) return;
     const unit = data.units.find(item => item.id === id);
-    byId('plan-image').src = new URL(`unit-${id.toLowerCase()}.jpg`, planAssetBase).href;
-    byId('plan-image').alt = `공식 ${unit.block} ${id} 확장 기본형 평면도 미리보기`;
-    byId('plan-original').href = byId('plan-image').src;
+    const stem = `unit-${id.toLowerCase()}`;
+    const imgEl = byId('plan-image');
+    imgEl.src = new URL(`${stem}-1200.webp`, planAssetBase).href;
+    imgEl.srcset = `${new URL(`${stem}-960.webp`, planAssetBase).href} 960w, ${new URL(`${stem}-1200.webp`, planAssetBase).href} 1200w`;
+    imgEl.alt = `공식 ${unit.block} ${id} 확장 기본형 평면도 미리보기`;
+    byId('plan-original').href = new URL(`${stem}.jpg`, planAssetBase).href;
     byId('plan-caption').textContent = `${unit.block} · ${id} 확장형 평면도입니다. 이미지를 누르면 면적표와 비확장형 평면도도 볼 수 있습니다. 옵션과 가구, 시공 범위는 계약할 때 확인해 주세요.`;
   }
   byId('plan-unit')?.addEventListener('change', () => {
