@@ -3,7 +3,7 @@
 .variant-05{--accent:#31475b;--paper:#f7f7f5;--ink:#24303b;--muted:#56616b;--wash:#e6ebef}
 .variant-06{--accent:#54605a;--paper:#fff;--ink:#26312b;--muted:#5c665f;--wash:#f0f3ef}
 .variant-07{--accent:#506958;--paper:#f5f7f0;--ink:#27392c;--muted:#536455;--wash:#e4ebe0}
-.variant-08{--accent:#927450;--paper:#fcf9f3;--ink:#443626;--muted:#74644f;--wash:#f0e8db}
+.variant-08{--accent:#6e5333;--paper:#fcf9f3;--ink:#443626;--muted:#5c4e3c;--wash:#f0e8db}
 .variant-09{--accent:#516d7d;--paper:#f9fbfc;--ink:#293e4a;--muted:#5c6d76;--wash:#e7eff2}
 .variant-10{--accent:#5e635d;--paper:#f4f4f0;--ink:#30342e;--muted:#63695f;--wash:#e6e8df}
 .hero-new h1{font-size:clamp(42px,4.2vw,65px);line-height:1.25}.hero-new .eyeline{font-size:17px;letter-spacing:.015em}.hero-new .hero-copy{font-size:19px}.hero-new .hero-aside{position:relative;z-index:2}.hero-aside strong,.hero-aside span{display:block}.hero-aside strong{font-family:Arial,sans-serif;font-size:24px;letter-spacing:.04em;font-weight:500}.hero-aside span{font-size:15px;line-height:1.7;margin-top:10px}

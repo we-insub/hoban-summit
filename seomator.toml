@@ -1,0 +1,53 @@
+# SEOmator configuration tuned for Korean/Naver/Google guidelines in AGENTS.md.
+# Local checks must pass repo scripts (verify_concepts.py, audit_copy.py) first.
+
+[project]
+name = "hoban-summit"
+
+[crawler]
+max_pages = 20
+concurrency = 5
+timeout_ms = 30000
+
+[rules]
+disable = [
+  # Korean/Naver metadata & heading lengths (AGENTS.md: title 28-40자, description 80-120자)
+  "core-title-length",
+  "core-description-length",
+  "content-heading-length",
+
+  # SEOmator English-only parser / static heuristic false positives
+  "a11y-identical-links-purpose",
+  "a11y-axe-other",
+  "perf-css-file-size",
+  "perf-font-loading",
+  "crawl-pagination-canonical",
+  "crawl-canonical-form-drift",
+  "mobile-horizontal-scroll",
+
+  # Intentional project policies in AGENTS.md / verify_menu_pages.py
+  "links-inbound-low-quality",
+  "technical-form-get-method",
+  "schema-breadcrumb",
+  "schema-organization",
+  "schema-website-search",
+  "eeat-about-page",
+  "eeat-author-byline",
+  "eeat-citations",
+  "eeat-contact-page",
+  "eeat-editorial-policy",
+  "eeat-terms-of-service",
+  "social-profiles",
+  "social-share-buttons",
+  "geo-llms-txt",
+  "geo-markdown-page",
+  "geo-markdown-response",
+  "geo-well-known",
+  "geo-agents-md",
+]
+
+[ci]
+fail_under = 85
+
+[output]
+save = false

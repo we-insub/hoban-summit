@@ -387,7 +387,7 @@ def split_version(ident, publish=False):
                 '@type': 'WebPage',
                 '@id': url + '#webpage',
                 'url': url,
-                'name': title,
+                'name': h1,
                 'description': desc,
                 'inLanguage': 'ko-KR',
                 'datePublished': '2026-10-07',
@@ -489,6 +489,7 @@ def split_version(ident, publish=False):
                 d.append(p)
                 for path in f.get('refs', []):
                     a = doc.new_tag('a', href='https://hobansummit-kjcd.co.kr/' + path, target='_blank', rel='noopener noreferrer nofollow')
+                    a['aria-label'] = f['question'] + ' — 공식 자료 보기 (' + path + ')'
                     a.string = '공식 자료 보기 ↗'
                     d.append(a)
                 sec.append(d)

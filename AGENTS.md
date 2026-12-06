@@ -116,3 +116,9 @@ TITLE_FAVICON_GUIDE.md를 읽고 01~10 각각의 홈페이지 title·H1·og:titl
   2. **의미 변색 금지:** 자연스러운 한국어로 고친다는 이유로 초기 의도·강조점·조건·독자 각도를 희석하거나 다른 주제로 옮기지 않는다. 문장이 매끄러워도 원래 의도에서 벗어나면 수정 실패로 본다.
   3. **제목–본문 매칭 대조 및 동시 동기화:** 수정 후 `<title>`·`H1`·`description`·소제목과 본문 내용이 정확히 맞는지 대조한다. 사용자 요청이나 사실 변경으로 본문의 초점을 의도적으로 바꾼 경우에만 제목·H1·소제목·메타를 함께 갱신하고 변경 사유를 히스토리에 남긴다.
   4. **수정 후 누적 기록:** 수정일, 수정 유형, 변경 요약, 초기 의도 유지 여부, 제목–본문 매칭 확인 결과를 히스토리에 덧붙인다. 히스토리 문서 작성만으로 원고 수정 완료로 보고하지 않는다.
+
+## 2026-12-06 SEOmator 기술·접근성 보조 검수 (`seomator.toml`)
+
+- 페이지 생성·수정 후 커밋 또는 운영 배포 전에 1차로 저장소 자체 검증(`verify_concepts.py`, `audit_copy.py`, `check_facts.py`, `verify_natural_copy.py`)을 모두 통과한 뒤, 2차 보조 검수로 `python3 scripts/run_seomator_audit.py --all --cwv`를 실행한다.
+- 한국어·네이버 기준(`title` 28~40자, `description` 80~120자)과 프로젝트 정책(로컬 `noindex`, 모하모아 `rel="nofollow"`, 예약 폼 해시 불변, `01~10` 말투 분리)에 반하는 영문 중심 규칙은 `seomator.toml`에서 비활성화하며, 점수 상승을 위해 `AGENTS.md` 정책을 훼손하지 않는다.
+- 운영 도메인 배포 직후에는 `python3 scripts/run_seomator_audit.py --url https://<도메인>/`으로 `--staging` 없이 실도메인 HTTP/HTTPS·`noindex` 잔존 여부를 최종 확인한다.

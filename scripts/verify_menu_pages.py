@@ -168,7 +168,7 @@ def verify(ident):
    assert len(r404)==1,(folder,'404 robots meta count')
    r404c=r404[0]['content'].lower()
    assert 'noindex' in r404c and 'nofollow' in r404c and not re.search(r'(?<!no)index',r404c),(folder,'404 robots content',r404c)
-   host=urlsplit(origin).netloc.removeprefix('www.')
+   host=re.sub(r'^www\.', '', urlsplit(origin).netloc)
    redir=(folder/'_redirects').read_text()
    assert f'http://{host}/*' in redir and f'http://www.{host}/*' in redir and f'https://www.{host}/*' in redir and '301!' in redir,(folder,'_redirects invalid')
   print(f'{folder}: {len(all_routes)} URLs / head metadata / canonical / H1 / menus / RSS / llms.txt / FAQ / unchanged popup passed')

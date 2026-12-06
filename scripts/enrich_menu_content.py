@@ -9,7 +9,7 @@ def frag(s):return BeautifulSoup(s,'html.parser')
 def audio_markup(model,key,asset_base):
  audio=model.get('audio')
  if not audio:return ''
- text='<aside class="report-audio" aria-label="'+esc('모하모아 '+{'location':'생활권','types':'평면','cost':'비용','directions':'방문'}[key]+' 음성 안내')+'"><h2>음성으로 먼저 들어보세요</h2><p>모하모아 리포트 핵심 안내 · '+esc(audio['durationLabel'])+' · 한국어 남성 AI 음성</p><audio controls preload="none"><source src="'+asset_base+audio['aacSrc']+'" type="audio/mp4"><source src="'+asset_base+audio['src']+'" type="audio/mpeg">음성을 재생할 수 없습니다. 아래 대본을 읽어 주세요.</audio><details><summary>음성 안내 대본 보기</summary>'+''.join('<p>'+esc(p)+'</p>' for p in audio['paragraphs'])+'</details><p class="source-note"><a href="'+esc(model['report_url'])+'" target="_blank" rel="noopener">'+{'location':'생활권 분석 리포트 원문 읽기','types':'평면 분석 리포트 원문 읽기','cost':'비용 분석 리포트 원문 읽기','directions':'방문 가이드 원문 읽기'}[key]+' ↗</a></p></aside>'
+ text='<aside class="report-audio" aria-label="'+esc('모하모아 '+{'location':'생활권','types':'평면','cost':'비용','directions':'방문'}[key]+' 음성 안내')+'"><h2>음성으로 먼저 들어보세요</h2><p>모하모아 리포트 핵심 안내 · '+esc(audio['durationLabel'])+' · 한국어 남성 AI 음성</p><audio controls preload="none" aria-describedby="audio-transcript"><source src="'+asset_base+audio['aacSrc']+'" type="audio/mp4"><source src="'+asset_base+audio['src']+'" type="audio/mpeg">음성을 재생할 수 없습니다. 아래 대본을 읽어 주세요.</audio><a class="sr-only" href="#audio-transcript">음성 안내 대본 보기</a><details id="audio-transcript"><summary>음성 안내 대본 보기</summary>'+''.join('<p>'+esc(p)+'</p>' for p in audio['paragraphs'])+'</details><p class="source-note"><a href="'+esc(model['report_url'])+'" target="_blank" rel="noopener">'+{'location':'생활권 분석 리포트 원문 읽기','types':'평면 분석 리포트 원문 읽기','cost':'비용 분석 리포트 원문 읽기','directions':'방문 가이드 원문 읽기'}[key]+' ↗</a></p></aside>'
  return text
 def augment(section,model,key,asset_base):
  container=section.select_one('.calc-inner') or section
@@ -25,7 +25,8 @@ def augment(section,model,key,asset_base):
    stem=f'official-community-a{n}'
    dim=sizes.get(stem,{'width':1200,'height':768,'small_w':960,'max_w':1200})
    w,h,sw,mw=dim['width'],dim['height'],dim.get('small_w',960),dim.get('max_w',dim['width'])
-   container.append(frag(f'<figure class="official-image community-original"><a href="{asset_base}{stem}.jpg" target="_blank" rel="noopener"><img src="{asset_base}{stem}-{mw}.webp" srcset="{asset_base}{stem}-{sw}.webp {sw}w, {asset_base}{stem}-{mw}.webp {mw}w" sizes="(max-width: 850px) 100vw, 65vw" width="{w}" height="{h}" alt="A{n}블록 공식 커뮤니티 시설 구성도" loading="lazy" decoding="async"></a><figcaption>A{n}블록 커뮤니티 시설 계획 · 이미지를 누르면 원본을 볼 수 있습니다.</figcaption></figure>'))
+   loading_attr='loading="eager" ' if n==7 else 'loading="lazy" '
+   container.append(frag(f'<figure class="official-image community-original"><a href="{asset_base}{stem}.jpg" target="_blank" rel="noopener" aria-label="A{n}블록 공식 커뮤니티 시설 구성도 원본 크게 보기"><img src="{asset_base}{stem}-{mw}.webp" srcset="{asset_base}{stem}-{sw}.webp {sw}w, {asset_base}{stem}-{mw}.webp {mw}w" sizes="(max-width: 850px) 100vw, 65vw" width="{w}" height="{h}" alt="A{n}블록 공식 커뮤니티 시설 구성도" {loading_attr}decoding="async"></a><figcaption>A{n}블록 커뮤니티 시설 계획 · 이미지를 누르면 원본을 볼 수 있습니다.</figcaption></figure>'))
  if key=='cost':
   data=json.loads((ROOT/'concepts/source-data.json').read_text());exp={'84A':919,'84B':1204,'117A':1286,'117B':1286,'135':1415}
   from sale_content import table

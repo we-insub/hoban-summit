@@ -134,7 +134,7 @@ def render_404_html():
 
 def render_redirects(origin):
     """Return Cloudflare Pages _redirects rules enforcing HTTPS and non-www canonical host."""
-    host = urlsplit(origin).netloc.removeprefix('www.')
+    host = re.sub(r'^www\.', '', urlsplit(origin).netloc)
     return (
         f'http://{host}/* https://{host}/:splat 301!\n'
         f'http://www.{host}/* https://{host}/:splat 301!\n'
