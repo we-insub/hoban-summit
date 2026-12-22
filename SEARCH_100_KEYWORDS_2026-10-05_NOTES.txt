@@ -1,0 +1,19 @@
+2026-10-05 Google·네이버 실제 브라우저 검색 기록
+
+네이버 100개 검색어 확인: 17개 검색어에서 대상 도메인 발견.
+Google 52개 검색 시도: 50개 결과 확인, 19번 로딩 미완료, 52번 보안 확인 차단. 53~100번 미실행. 확인한 50개 중 7개 검색어에서 대상 도메인 발견.
+순위나 검색량을 추정하지 않았으며 첫 결과 페이지의 링크 발견 여부만 기록했습니다. Google·네이버 노출 수는 조사 범위가 달라 직접 비교할 수 없습니다.
+브라우저 계정·지역·시점에 따라 검색 결과가 달라질 수 있습니다. 미발견은 색인 실패의 증거가 아닙니다. 실제 클릭·전환·검색량·AI 인용은 이번 기록의 확인 범위가 아닙니다.
+네이버 100개 본조사는 완료됐으나 노출 형태를 추가 재확인하는 도중 네이버도 검색 제한 화면을 표시했습니다. 납부계획·중도금·분양가표는 일반 웹 결과 링크를 별도로 재확인했습니다. 나머지도 최초 읽은 첫 결과 페이지 링크를 기준으로 기록했으며 정확한 순위 및 AI 브리핑 인용 여부는 별도 판정하지 않았습니다.
+
+번호별 도메인
+01 https://mohamoa-cheomdan.com/
+02 https://mohamoa-homeplan.com/
+03 https://mohamoa-hometour.com/
+04 https://mohamoa-blockguide.com/
+05 https://mohamoa-homebudget.com/
+06 https://mohamoa-floorplan.com/
+07 https://mohamoa-neighborhood.com/
+08 https://mohamoa-community.com/
+09 https://mohamoa-visit.com/
+10 https://mohamoa-homechoice.com/
