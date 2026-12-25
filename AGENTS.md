@@ -122,3 +122,12 @@ TITLE_FAVICON_GUIDE.md를 읽고 01~10 각각의 홈페이지 title·H1·og:titl
 - 페이지 생성·수정 후 커밋 또는 운영 배포 전에 1차로 저장소 자체 검증(`verify_concepts.py`, `audit_copy.py`, `check_facts.py`, `verify_natural_copy.py`)을 모두 통과한 뒤, 2차 보조 검수로 `python3 scripts/run_seomator_audit.py --all --cwv`를 실행한다.
 - 한국어·네이버 기준(`title` 28~40자, `description` 80~120자)과 프로젝트 정책(로컬 `noindex`, 모하모아 `rel="nofollow"`, 예약 폼 해시 불변, `01~10` 말투 분리)에 반하는 영문 중심 규칙은 `seomator.toml`에서 비활성화하며, 점수 상승을 위해 `AGENTS.md` 정책을 훼손하지 않는다.
 - 운영 도메인 배포 직후에는 `python3 scripts/run_seomator_audit.py --url https://<도메인>/`으로 `--staging` 없이 실도메인 HTTP/HTTPS·`noindex` 잔존 여부를 최종 확인한다.
+
+---
+
+## 보강·신규 생성 시 이미지 처리 & CPA 어쏘 공통 규칙
+
+1. **기존 이미지 존재 시 패스 (재생성 금지):** 기존 페이지 보강(`SAFE_MERGE`·`META_FIX`)·수정 시 대상 페이지의 기존 이미지(로컬/R2) 존재 여부를 먼저 확인해 정상 존재(누락 `0건`)하면 재생성하지 않고 그대로 유지한다.
+2. **기존 이미지 미존재·누락 시 프로젝트 규칙대로 생성:** 기존 페이지에 이미지가 없거나 누락된 경우에는 반드시 이 프로젝트에 고정된 기존 이미지 생성 로직·스크립트(Vertex AI 50% 배치 등 `AGENTS.md` 및 `scripts/` 규격)대로 이미지를 생성해 반영한다.
+3. **신규 페이지 생성(`CREATE`) 시 기존 프로젝트 규칙대로 이미지 생성 필수:** 새 페이지를 생성할 때는 임의 플레이스홀더나 이미지 생략 없이, 반드시 이 프로젝트에 고정된 기존 이미지 생성 규칙·스크립트대로 신규 이미지를 생성·반영한다.
+4. **CPA 페이지 제휴 링크(어쏘) 매칭:** 대상 페이지가 CPA 수익화 페이지이면 보강·신규 생성 시 키워드에 맞는 검증된 제휴 링크를 `FAQPage` JSON-LD 외부(`<aside data-nosnippet="true">` 등)에 함께 매칭한다(미검증 URL·가격 창작 금지).
